@@ -35,6 +35,7 @@ st.markdown("""
         margin-top: 5px;
     }
 
+    /* Cards de Zona */
     .zona-card {
         background: #141414;
         border-left: 5px solid #00AEEF;
@@ -71,6 +72,48 @@ st.markdown("""
         width: 40%;
     }
 
+    /* Cards de Predição de Provas (Grid para celular) */
+    .pred-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    .pred-card {
+        background: #1a1a1a;
+        border: 1px solid #333;
+        border-bottom: 3px solid #00AEEF;
+        padding: 12px;
+        border-radius: 8px;
+        flex: 1 1 45%; /* Ocupa metade da tela no celular */
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .pred-dist {
+        color: #aaaaaa;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        font-weight: 700;
+    }
+    .pred-time {
+        color: #ffffff;
+        font-size: 1.2rem;
+        font-weight: 900;
+        margin-top: 4px;
+    }
+
+    /* Avisos e CTA */
+    .disclaimer-box {
+        background-color: rgba(255, 69, 58, 0.1);
+        border-left: 4px solid #FF453A;
+        padding: 15px;
+        border-radius: 5px;
+        margin-top: 10px;
+        font-size: 0.85rem;
+        color: #ffcccc;
+        line-height: 1.4;
+    }
+
     .cta-whatsapp {
         background-color: #25D366;
         color: white;
@@ -90,7 +133,6 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-# Cabeçalho (Evita erro se a imagem não carregar na nuvem)
 try:
     st.image("RAUL ROMÃO PNG 2.png", use_container_width=True)
 except:
@@ -98,11 +140,10 @@ except:
     
 st.markdown("<div class='mobile-title'>Calculadora Inteligente de Paces</div>", unsafe_allow_html=True)
 
-# Entradas
 distancia_teste = st.selectbox("Qual foi a distância do seu teste ou prova?", ["3 km", "5 km", "10 km", "21 km"])
 tempo_teste = st.text_input("Tempo Realizado (MM:SS ou HH:MM:SS)", placeholder="Ex: 22:30 ou 01:45:00")
 
-if st.button("DESCOBRIR MEUS PACES"):
+if st.button("DESCOBRIR MEUS PACES E PREVISÕES"):
     if tempo_teste:
         try:
             partes = tempo_teste.split(':')
@@ -127,6 +168,7 @@ if st.button("DESCOBRIR MEUS PACES"):
                 s = int((min_dec - m) * 60)
                 return f"{m:02d}:{s:02d}"
 
+            # --- SESSÃO 1: ZONAS DE TREINO ---
             zonas = [
                 {"nome": "Z1 - Regenerativo", "min": pace_ref + 1.20, "max": pace_ref + 1.50, "desc": "Recuperação. Ajuda a limpar o corpo pós-treino forte."},
                 {"nome": "Z2 - Endurance", "min": pace_ref + 0.70, "max": pace_ref + 1.10, "desc": "Aqui você constrói sua base aeróbica e queima gordura."},
@@ -136,7 +178,7 @@ if st.button("DESCOBRIR MEUS PACES"):
                 {"nome": "Z6 - Velocidade", "min": pace_ref - 0.35, "max": pace_ref - 0.20, "desc": "Tiros curtos focados na mecânica e economia de corrida."}
             ]
             
-            st.markdown("<br>### 🎯 Suas Zonas de Treino", unsafe_allow_html=True)
+            st.markdown("<br><h3 style='text-align:center;'>🎯 Suas Zonas de Treino</h3>", unsafe_allow_html=True)
             
             for z in zonas:
                 st.markdown(f"""
@@ -151,18 +193,61 @@ if st.button("DESCOBRIR MEUS PACES"):
                 </div>
                 """, unsafe_allow_html=True)
 
+            # --- SESSÃO 2: PREVISÃO DE PROVAS (Fórmula de Riegel) ---
+            def prev_tempo(dist_alvo):
+                # Fórmula de Pete Riegel: T2 = T1 * (D2 / D1)^1.06
+                t_pred_min = tempo_total_min * ((dist_alvo / dist_km) ** 1.06)
+                h = int(t_pred_min // 60)
+                m = int(t_pred_min % 60)
+                s = int((t_pred_min * 60) % 60)
+                if h > 0: return f"{h:02d}:{m:02d}:{s:02d}"
+                return f"{m:02d}:{s:02d}"
+
+            distancias_provas = [
+                {"rotulo": "3 KM", "km": 3},
+                {"rotulo": "5 KM", "km": 5},
+                {"rotulo": "10 KM", "km": 10},
+                {"rotulo": "15 KM (S. Silvestre)", "km": 15},
+                {"rotulo": "21 KM (Meia)", "km": 21.097},
+                {"rotulo": "42 KM (Maratona)", "km": 42.195}
+            ]
+
+            st.markdown("<br><h3 style='text-align:center;'>⏱️ Perspectivas de Prova</h3>", unsafe_allow_html=True)
+            st.markdown("<p style='text-align:center; color:#888; font-size:0.85rem;'>Seu tempo estimado caso você faça um treinamento específico para estas distâncias:</p>", unsafe_allow_html=True)
+
+            cards_html = "<div class='pred-container'>"
+            for prova in distancias_provas:
+                tempo_estimado = prev_tempo(prova['km'])
+                cards_html += f"""
+                <div class='pred-card'>
+                    <div class='pred-dist'>{prova['rotulo']}</div>
+                    <div class='pred-time'>{tempo_estimado}</div>
+                </div>
+                """
+            cards_html += "</div>"
+            st.markdown(cards_html, unsafe_allow_html=True)
+
+            # --- SESSÃO 3: AVISO E CAPTAÇÃO (Evolution Run) ---
             st.markdown("<hr style='border-color: #222; margin-top: 40px;'>", unsafe_allow_html=True)
-            st.markdown("<h3 style='text-align:center;'>Pronto para evoluir de verdade?</h3>", unsafe_allow_html=True)
-            st.markdown("<p style='text-align:center; color:#aaaaaa; font-size:0.9rem;'>Ter os paces é só o começo. Ter um <b>treinador acompanhando sua evolução de perto no Sisrun</b> é o que vai te fazer bater seu RP sem se lesionar.</p>", unsafe_allow_html=True)
             
-            # ATENÇÃO: Substitua o número abaixo pelo seu telefone!
+            st.markdown("""
+            <div class="disclaimer-box">
+                <strong>⚠️ ATENÇÃO: NÚMEROS NÃO TREINAM SOZINHOS.</strong><br>
+                Esses tempos e paces são estimativas matemáticas validadas pela literatura. Porém, tentar seguir isso sozinho sem ajustar a carga, altimetria e descanso pode gerar lesões graves. <b>Um bom resultado exige o acompanhamento de um Profissional de Educação Física.</b>
+            </div>
+            """, unsafe_allow_html=True)
+
+            st.markdown("<h3 style='text-align:center; margin-top: 20px;'>Pronto para evoluir de verdade?</h3>", unsafe_allow_html=True)
+            st.markdown("<p style='text-align:center; color:#aaaaaa; font-size:0.9rem;'>Deixe o planejamento com a gente. Ter um treinador acompanhando sua evolução de perto pelo aplicativo é o atalho seguro para bater seu recorde pessoal.</p>", unsafe_allow_html=True)
+            
+            # ATENÇÃO: Coloque o seu número no lugar do 5562999999999
             numero_whatsapp = "+5562981045600" 
-            mensagem = "Olá Raul! Usei sua calculadora de paces e gostaria de saber como funciona a consultoria Evolution Run."
+            mensagem = "Olá treinador! Usei sua calculadora de paces e vi minhas estimativas. Gostaria de saber como funciona a consultoria Evolution Run para eu treinar com acompanhamento."
             link_wpp = f"https://api.whatsapp.com/send?phone={numero_whatsapp}&text={mensagem}"
             
             st.markdown(f"""
             <a href="{link_wpp}" target="_blank" class="cta-whatsapp">
-                💬 Quero treinar com a Evolution Run
+                💬 Treinar com a Evolution Run
             </a>
             """, unsafe_allow_html=True)
 
