@@ -233,7 +233,7 @@ if st.button("GERAR MEUS DADOS"):
             st.markdown("<p style='text-align:center; color:#aaaaaa; font-size:0.85rem; line-height:1.4;'>⚠️ <b>ATENÇÃO:</b> Esses ritmos são estimativas da literatura. Tentar segui-los sem o volume e os descansos corretos gera alto risco de lesão. O rendimento real exige a periodização de um Profissional.</p>", unsafe_allow_html=True)
             
             # ATENÇÃO: COLOQUE SEU WHATSAPP REAL AQUI
-            numero_whatsapp = "+5562981045600" 
+            numero_whatsapp = "5562981045600" 
             mensagem = "Olá Raul! Calculei meus paces pelo seu site no Strava. Como funciona a consultoria da Evolution Run para eu ter acompanhamento?"
             link_wpp = f"https://api.whatsapp.com/send?phone={numero_whatsapp}&text={mensagem}"
             
