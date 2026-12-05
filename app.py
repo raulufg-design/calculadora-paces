@@ -14,7 +14,6 @@ st.markdown("""
         color: #ffffff;
     }
 
-    /* Ajustes para Celular: Espaçamentos menores e fontes ajustadas */
     .mobile-title {
         text-align: center; 
         color: #e0e0e0; 
@@ -23,7 +22,6 @@ st.markdown("""
         margin-bottom: 25px;
     }
 
-    /* Botão Principal */
     .stButton > button {
         background: linear-gradient(135deg, #00AEEF 0%, #006b8f 100%);
         color: white;
@@ -37,7 +35,6 @@ st.markdown("""
         margin-top: 5px;
     }
 
-    /* Cards de Zona - Empilhados e Bonitos para Celular */
     .zona-card {
         background: #141414;
         border-left: 5px solid #00AEEF;
@@ -74,7 +71,6 @@ st.markdown("""
         width: 40%;
     }
 
-    /* Botão do WhatsApp (Integração com sua Assessoria) */
     .cta-whatsapp {
         background-color: #25D366;
         color: white;
@@ -94,11 +90,15 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-# Cabeçalho
-st.image("RAUL ROMÃO PNG 2.png", use_container_width=True)
+# Cabeçalho (Evita erro se a imagem não carregar na nuvem)
+try:
+    st.image("RAUL ROMÃO PNG 2.png", use_container_width=True)
+except:
+    st.markdown("<h2 style='text-align:center; color:#00AEEF; font-weight:900;'>RAUL ROMÃO</h2>", unsafe_allow_html=True)
+    
 st.markdown("<div class='mobile-title'>Calculadora Inteligente de Paces</div>", unsafe_allow_html=True)
 
-# Entradas (Inputs ficam um embaixo do outro no celular automaticamente)
+# Entradas
 distancia_teste = st.selectbox("Qual foi a distância do seu teste ou prova?", ["3 km", "5 km", "10 km", "21 km"])
 tempo_teste = st.text_input("Tempo Realizado (MM:SS ou HH:MM:SS)", placeholder="Ex: 22:30 ou 01:45:00")
 
@@ -143,4 +143,28 @@ if st.button("DESCOBRIR MEUS PACES"):
                 <div class="zona-card">
                     <div class="zona-info">
                         <span class="zona-titulo">{z['nome']}</span>
-                        <span class="zona-desc">{z['desc
+                        <span class="zona-desc">{z['desc']}</span>
+                    </div>
+                    <div class="zona-pace">
+                        {format_pace(z['min'])}<br><span style="font-size:0.9rem; color:#00AEEF;">até</span> {format_pace(z['max'])}
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+
+            st.markdown("<hr style='border-color: #222; margin-top: 40px;'>", unsafe_allow_html=True)
+            st.markdown("<h3 style='text-align:center;'>Pronto para evoluir de verdade?</h3>", unsafe_allow_html=True)
+            st.markdown("<p style='text-align:center; color:#aaaaaa; font-size:0.9rem;'>Ter os paces é só o começo. Ter um <b>treinador acompanhando sua evolução de perto no Sisrun</b> é o que vai te fazer bater seu RP sem se lesionar.</p>", unsafe_allow_html=True)
+            
+            # ATENÇÃO: Substitua o número abaixo pelo seu telefone!
+            numero_whatsapp = "+5562981045600" 
+            mensagem = "Olá Raul! Usei sua calculadora de paces e gostaria de saber como funciona a consultoria Evolution Run."
+            link_wpp = f"https://api.whatsapp.com/send?phone={numero_whatsapp}&text={mensagem}"
+            
+            st.markdown(f"""
+            <a href="{link_wpp}" target="_blank" class="cta-whatsapp">
+                💬 Quero treinar com a Evolution Run
+            </a>
+            """, unsafe_allow_html=True)
+
+        except ValueError:
+            st.error("Formato inválido. Use MM:SS (ex: 22:30) ou HH:MM:SS (ex: 01:45:00).")
