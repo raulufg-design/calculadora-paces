@@ -2,7 +2,7 @@ import streamlit as st
 
 st.set_page_config(page_title="Evolution Run - Paces", page_icon="🏃", layout="centered")
 
-# CSS Minimalista para esconder menus nativos e deixar com cara de App
+# CSS Minimalista
 st.markdown("""
     <style>
     #MainMenu {visibility: hidden;}
@@ -49,32 +49,20 @@ except:
     st.markdown("<h2 class='titulo'>EVOLUTION RUN</h2>", unsafe_allow_html=True)
 st.markdown("<div class='subtitulo'>CALCULADORA DE PERFORMANCE</div>", unsafe_allow_html=True)
 
-# --- MOTOR MATEMÁTICO INTELIGENTE (SEM PRECISAR DE DOIS PONTOS) ---
+# --- MOTOR MATEMÁTICO INTELIGENTE ---
 def converter_para_minutos(tempo_str):
-    # Tira espaços e troca ponto/vírgula por dois pontos (se o aluno ainda usar)
     t = str(tempo_str).replace('.', ':').replace(',', ':').strip()
-    
-    # Se o aluno usou dois pontos (ex: 50:00 ou 2:56:12)
     if ':' in t:
         partes = t.split(':')
         if len(partes) == 1: return float(partes[0])
         elif len(partes) == 2: return int(partes[0]) + int(partes[1])/60
         elif len(partes) == 3: return int(partes[0])*60 + int(partes[1]) + int(partes[2])/60
-    
-    # Se o aluno digitou apenas números (O MODO INTELIGENTE)
     numeros = "".join(filter(str.isdigit, t))
-    
-    if len(numeros) <= 2: 
-        return float(numeros) # Ex: 50 -> 50:00
-    elif len(numeros) == 3: 
-        return int(numeros[0]) + int(numeros[1:])/60 # Ex: 530 -> 05:30
-    elif len(numeros) == 4: 
-        return int(numeros[:2]) + int(numeros[2:])/60 # Ex: 5000 -> 50:00
-    elif len(numeros) == 5: 
-        return int(numeros[0])*60 + int(numeros[1:3]) + int(numeros[3:])/60 # Ex: 25612 -> 02:56:12
-    elif len(numeros) == 6: 
-        return int(numeros[:2])*60 + int(numeros[2:4]) + int(numeros[4:])/60 # Ex: 025612 -> 02:56:12
-    
+    if len(numeros) <= 2: return float(numeros)
+    elif len(numeros) == 3: return int(numeros[0]) + int(numeros[1:])/60
+    elif len(numeros) == 4: return int(numeros[:2]) + int(numeros[2:])/60
+    elif len(numeros) == 5: return int(numeros[0])*60 + int(numeros[1:3]) + int(numeros[3:])/60
+    elif len(numeros) == 6: return int(numeros[:2])*60 + int(numeros[2:4]) + int(numeros[4:])/60
     raise ValueError
 
 def formatar_pace(segundos_totais):
@@ -87,7 +75,7 @@ def formatar_pace(segundos_totais):
 distancias = {"3 km": 3, "5 km": 5, "10 km": 10, "21 km": 21.097, "42 km": 42.195}
 dist_nome = st.selectbox("Qual foi a distância do teste ou prova?", list(distancias.keys()))
 
-st.markdown("<p style='font-size:0.85rem; color:#aaa; margin-bottom:-10px;'>Pode digitar direto! Ex: 5000 (para 50:00) ou 25612 (para 02:56:12)</p>", unsafe_allow_html=True)
+st.markdown("<p style='font-size:0.85rem; color:#aaa; margin-bottom:-10px;'>Pode digitar os números direto! Ex: 5000 (para 50:00) ou 25612 (para 02:56:12)</p>", unsafe_allow_html=True)
 tempo_atual = st.text_input("Tempo Realizado", placeholder="Ex: 5000")
 
 # --- ÁREA VIP (PROJETO RP) ---
@@ -112,15 +100,30 @@ if st.button("CALCULAR MEUS TREINOS", type="primary", use_container_width=True):
             
             st.success("Ritmos processados com sucesso!")
             
-            st.subheader("🛡️ Zonas de Base (Seu Fôlego Atual)")
-            st.write("Use estes ritmos nas rodagens longas para construir mitocôndrias sem se lesionar.")
+            st.subheader("🛡️ Fisiologia Atual (Seu Nível Hoje)")
+            st.write("Suas zonas completas baseadas no seu condicionamento atual:")
             
+            # PRIMEIRA LINHA: BASE AERÓBICA
             c1, c2, c3 = st.columns(3)
             c1.metric("Z1 (Regenerativo)", f"{formatar_pace(ref_sec + 75)} a {formatar_pace(ref_sec + 105)}")
             c2.metric("Z2 (Endurance)", f"{formatar_pace(ref_sec + 45)} a {formatar_pace(ref_sec + 75)}")
             c3.metric("Z3 (Tempo Run)", f"{formatar_pace(ref_sec + 25)} a {formatar_pace(ref_sec + 45)}")
             
-            # LÓGICA VIP
+            # SEGUNDA LINHA: ALTA INTENSIDADE E LIMIAR
+            c4, c5, c6 = st.columns(3)
+            c4.metric("Z4 (Limiar)", f"{formatar_pace(ref_sec + 5)} a {formatar_pace(ref_sec + 20)}")
+            c5.metric("Z5 (VO2 Máx)", f"{formatar_pace(ref_sec - 10)} a {formatar_pace(ref_sec + 5)}")
+            c6.metric("Z6 (Velocidade)", f"{formatar_pace(ref_sec - 25)} a {formatar_pace(ref_sec - 10)}")
+            
+            # TERCEIRA LINHA: TIROS ATUAIS
+            st.write("⏱️ **Tempos de Passagem na Pista (Hoje):**")
+            pace_tiro = ref_sec - 10 
+            t1, t2, t3 = st.columns(3)
+            t1.metric("Tiro de 400m", formatar_pace((pace_tiro / 1000) * 400))
+            t2.metric("Tiro de 800m", formatar_pace((pace_tiro / 1000) * 800))
+            t3.metric("Tiro de 1000m", formatar_pace(pace_tiro))
+            
+            # LÓGICA VIP (PROJEÇÃO ALVO)
             if tempo_alvo:
                 if senha_vip.upper() == "EVOLUTION":
                     minutos_alvo = converter_para_minutos(tempo_alvo)
@@ -129,17 +132,21 @@ if st.button("CALCULAR MEUS TREINOS", type="primary", use_container_width=True):
                     
                     st.divider()
                     st.subheader(f"🎯 Projeto {dist_nome} em {formatar_pace(minutos_alvo*60)}")
-                    st.write("Paces rigorosos que você precisará buscar nos treinos de alta intensidade.")
+                    st.write("Para bater seu recorde, você precisa forçar a adaptação. Estes são os paces exatos que você deve buscar nos seus treinos de qualidade e limiar:")
                     
-                    v1, v2 = st.columns(2)
-                    v1.metric("Pace de Prova (Alvo)", formatar_pace(pace_alvo_sec))
-                    v2.metric("Z4 (Limiar Alvo)", f"{formatar_pace(ref_alvo_sec + 5)} a {formatar_pace(ref_alvo_sec + 20)}")
+                    # LINHA VIP: PACES DE PROVA E LIMIAR
+                    v1, v2, v3 = st.columns(3)
+                    v1.metric("Pace Alvo (Prova)", formatar_pace(pace_alvo_sec))
+                    v2.metric("Z4 Alvo (Limiar)", f"{formatar_pace(ref_alvo_sec + 5)} a {formatar_pace(ref_alvo_sec + 20)}")
+                    v3.metric("Z5 Alvo (VO2 Máx)", f"{formatar_pace(ref_alvo_sec - 10)} a {formatar_pace(ref_alvo_sec + 5)}")
                     
-                    st.write("⏱️ **Tempos de passagem na Pista (Baseado no seu alvo):**")
-                    t1, t2 = st.columns(2)
-                    pace_tiro = ref_alvo_sec - 10 
-                    t1.metric("Tiro de 400m", formatar_pace((pace_tiro / 1000) * 400))
-                    t2.metric("Tiro de 1000m", formatar_pace(pace_tiro))
+                    # LINHA VIP: TIROS PARA O RP
+                    st.write("⏱️ **Tempos de Passagem na Pista (Para o Novo RP):**")
+                    pace_tiro_alvo = ref_alvo_sec - 10 
+                    ta1, ta2, ta3 = st.columns(3)
+                    ta1.metric("Tiro de 400m", formatar_pace((pace_tiro_alvo / 1000) * 400))
+                    ta2.metric("Tiro de 800m", formatar_pace((pace_tiro_alvo / 1000) * 800))
+                    ta3.metric("Tiro de 1000m", formatar_pace(pace_tiro_alvo))
                     
                 else:
                     st.error("🔒 Código VIP incorreto. Fale com o seu treinador da Evolution Run para liberar sua meta de Recorde Pessoal.")
