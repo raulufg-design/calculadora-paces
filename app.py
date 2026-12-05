@@ -10,11 +10,10 @@ st.markdown("""
     * {font-family: 'Montserrat', sans-serif !important;}
     
     [data-testid="stAppViewContainer"] {
-        background-color: #050505; /* Preto absoluto quase liso */
+        background-color: #050505;
         color: #ffffff;
     }
 
-    /* Título sutil */
     .mobile-title {
         text-align: center; 
         color: #888888; 
@@ -25,7 +24,6 @@ st.markdown("""
         margin-bottom: 30px;
     }
 
-    /* Botão Principal Minimalista */
     .stButton > button {
         background-color: #00AEEF;
         color: white;
@@ -42,7 +40,6 @@ st.markdown("""
         background-color: #008CBE;
     }
 
-    /* Container Minimalista das Zonas */
     .zona-card {
         background: #111111;
         padding: 16px 20px;
@@ -51,7 +48,7 @@ st.markdown("""
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-left: 4px solid #00AEEF; /* Um toque sutil de cor */
+        border-left: 4px solid #00AEEF;
     }
     .zona-info {
         display: flex;
@@ -75,10 +72,9 @@ st.markdown("""
         text-align: right;
     }
 
-    /* Container Minimalista das Predições */
     .pred-grid {
         display: grid;
-        grid-template-columns: repeat(2, 1fr); /* 2 colunas travadas para celular */
+        grid-template-columns: repeat(2, 1fr);
         gap: 10px;
         margin-bottom: 30px;
     }
@@ -101,14 +97,12 @@ st.markdown("""
         margin-top: 2px;
     }
 
-    /* Caixas de Texto Nativas do Streamlit mais escuras */
     div[data-baseweb="select"] > div, div[data-baseweb="input"] > div {
         background-color: #111111;
         border: 1px solid #333333;
         border-radius: 8px;
     }
     
-    /* CTA do WhatsApp */
     .cta-whatsapp {
         background-color: #25D366;
         color: #000000;
@@ -132,14 +126,12 @@ except:
     
 st.markdown("<div class='mobile-title'>Calculadora de Performance</div>", unsafe_allow_html=True)
 
-# Layout de Entradas
 distancia_teste = st.selectbox("Distância do seu último teste ou prova", ["3 km", "5 km", "10 km", "21 km", "42 km"])
 tempo_teste = st.text_input("Tempo Realizado", placeholder="Ex: 50:00 ou 03:16:50")
 
 if st.button("GERAR MEUS DADOS"):
     if tempo_teste:
         try:
-            # Novo sistema anti-erro para ler o tempo (Aceita pontos, vírgulas ou apenas números)
             t_str = str(tempo_teste).replace('.', ':').replace(',', ':').strip()
             partes = t_str.split(':')
             
@@ -152,20 +144,19 @@ if st.button("GERAR MEUS DADOS"):
             else:
                 raise ValueError
 
-            # Conversão direta para SEGUNDOS para não dar erro matemático de decimais
             dist_map = {"3 km": 3, "5 km": 5, "10 km": 10, "21 km": 21.097, "42 km": 42.195}
             dist_km = dist_map[distancia_teste]
             pace_teste_min = tempo_total_min / dist_km
             pace_teste_sec = pace_teste_min * 60
             
-            # Fator de Riegel para normalizar esforço na 5K
             fator_ajuste = {3: 1.06, 5: 1.0, 10: 0.93, 21.097: 0.88, 42.195: 0.84}
             pace_ref_sec = pace_teste_sec * fator_ajuste[dist_km]
             
-            # Função limpa de formatação de Segundos para MM:SS
+            # FORMATADOR BLINDADO DE PACES
             def fmt(s):
-                m = int(s // 60)
-                sc = int(s % 60)
+                total_sec = int(round(s))
+                m = total_sec // 60
+                sc = total_sec % 60
                 return f"{m:02d}:{sc:02d}"
 
             zonas = [
@@ -179,7 +170,6 @@ if st.button("GERAR MEUS DADOS"):
             
             st.markdown("<br><h4 style='text-align:center; color:#ffffff; font-weight:700;'>ZONAS DE TREINO</h4>", unsafe_allow_html=True)
             
-            # Gerador da lista minimalista
             zonas_html = "<div>"
             for z in zonas:
                 zonas_html += f"""
@@ -196,17 +186,15 @@ if st.button("GERAR MEUS DADOS"):
             zonas_html += "</div>"
             st.markdown(zonas_html, unsafe_allow_html=True)
 
-            # --- SESSÃO 2: PREVISÃO EXATA DE PROVAS ---
+            # FORMATADOR BLINDADO DE TEMPO DE PROVA
             def prev_tempo(dist_alvo):
                 t_pred_min = tempo_total_min * ((dist_alvo / dist_km) ** 1.06)
-                h = int(t_pred_min // 60)
-                m = int(t_pred_min % 60)
-                s = round((t_pred_min * 60) % 60)
-                if s == 60:
-                    s, m = 0, m + 1
-                if m == 60:
-                    m, h = 0, h + 1
-                if h > 0: return f"{h:02d}:{m:02d}:{s:02d}"
+                total_sec = int(round(t_pred_min * 60))
+                h = total_sec // 3600
+                m = (total_sec % 3600) // 60
+                s = total_sec % 60
+                if h > 0:
+                    return f"{h:02d}:{m:02d}:{s:02d}"
                 return f"{m:02d}:{s:02d}"
 
             distancias = [
@@ -228,13 +216,12 @@ if st.button("GERAR MEUS DADOS"):
             cards_html += "</div>"
             st.markdown(cards_html, unsafe_allow_html=True)
 
-            # --- SESSÃO 3: FUNIL EVOLUTION RUN ---
             st.markdown("<hr style='border-color: #222; margin-top: 20px;'>", unsafe_allow_html=True)
             st.markdown("<p style='text-align:center; color:#aaaaaa; font-size:0.85rem; line-height:1.4;'>⚠️ <b>ATENÇÃO:</b> Esses ritmos são estimativas da literatura. Tentar segui-los sem o volume e os descansos corretos gera alto risco de lesão. O rendimento real exige a periodização de um Profissional.</p>", unsafe_allow_html=True)
             
-            # ATENÇÃO: COLOQUE SEU WHATSAPP REAL AQUI
+            # LINK DO WHATSAPP CONFIGURADO COM SEU NÚMERO
             numero_whatsapp = "5562981045600" 
-            mensagem = "Olá Raul! Calculei meus paces pelo seu site no Strava. Como funciona a consultoria da Evolution Run para eu ter acompanhamento?"
+            mensagem = "Olá Raul! Calculei meus paces pelo seu site. Como funciona a consultoria da Evolution Run para eu ter acompanhamento?"
             link_wpp = f"https://api.whatsapp.com/send?phone={numero_whatsapp}&text={mensagem}"
             
             st.markdown(f"""
