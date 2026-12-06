@@ -74,4 +74,259 @@ def converter_para_minutos(tempo_str):
     elif len(numeros) == 3: return int(numeros[0]) + int(numeros[1:])/60
     elif len(numeros) == 4: return int(numeros[:2]) + int(numeros[2:])/60
     elif len(numeros) == 5: return int(numeros[0])*60 + int(numeros[1:3]) + int(numeros[3:])/60
-    elif len(numeros)
+    elif len(numeros) == 6: return int(numeros[:2])*60 + int(numeros[2:4]) + int(numeros[4:])/60
+    raise ValueError
+
+def formatar_pace(segundos_totais):
+    s_int = int(round(segundos_totais))
+    m = s_int // 60
+    s = s_int % 60
+    return f"{m:02d}:{s:02d}"
+
+distancias = {"3 km": 3, "5 km": 5, "10 km": 10, "15 km": 15, "21 km": 21.097, "42 km": 42.195}
+
+# ==========================================
+# SEÇÃO 1: ÁREA GRATUITA
+# ==========================================
+st.markdown("### 1️⃣ Zonas Atuais (Sua Base Hoje)")
+dist_nome = st.selectbox("Qual foi a distância do seu último teste ou prova?", ["3 km", "5 km", "10 km", "21 km", "42 km"], key="dist_gratis")
+tempo_atual = st.text_input("Tempo Realizado (Ex: 5000 para 50:00)", placeholder="Ex: 5000", key="tempo_gratis")
+
+if st.button("CALCULAR ZONAS DE TREINO (GRÁTIS)", type="primary", use_container_width=True):
+    if tempo_atual:
+        try:
+            min_atual = converter_para_minutos(tempo_atual)
+            dist_km = distancias[dist_nome]
+            pace_sec = (min_atual / dist_km) * 60
+            fator = {3: 1.06, 5: 1.0, 10: 0.93, 21.097: 0.88, 42.195: 0.84}[dist_km]
+            ref_sec = pace_sec * fator
+            
+            st.success("Cálculo realizado com sucesso!")
+            
+            st.subheader("🛡️ Tabela de Intensidade (Hoje)")
+            tabela_html = f"""
+            <table class="evo-table">
+                <tr><td class="z-green"><span class="badge bg-green">Z1</span><span class="t-name">Regenerativo</span><span class="t-desc">Intensidade Leve</span></td><td class="t-pace">{formatar_pace(ref_sec + 75)} a {formatar_pace(ref_sec + 105)}</td></tr>
+                <tr><td class="z-green"><span class="badge bg-green">Z2</span><span class="t-name">Endurance</span><span class="t-desc">Intensidade Leve</span></td><td class="t-pace">{formatar_pace(ref_sec + 45)} a {formatar_pace(ref_sec + 75)}</td></tr>
+                <tr><td class="z-yellow"><span class="badge bg-yellow">Z3</span><span class="t-name">Tempo Run</span><span class="t-desc">Intensidade Moderada</span></td><td class="t-pace">{formatar_pace(ref_sec + 25)} a {formatar_pace(ref_sec + 45)}</td></tr>
+                <tr><td class="z-yellow"><span class="badge bg-yellow">Z4</span><span class="t-name">Limiar</span><span class="t-desc">Intensidade Alta</span></td><td class="t-pace">{formatar_pace(ref_sec + 5)} a {formatar_pace(ref_sec + 20)}</td></tr>
+                <tr><td class="z-red"><span class="badge bg-red">Z5</span><span class="t-name">VO2 Máx</span><span class="t-desc">Intensidade Muito Alta</span></td><td class="t-pace">{formatar_pace(ref_sec - 10)} a {formatar_pace(ref_sec + 5)}</td></tr>
+                <tr><td class="z-red"><span class="badge bg-red">Z6</span><span class="t-name">Velocidade</span><span class="t-desc">Intensidade Crítica</span></td><td class="t-pace">{formatar_pace(ref_sec - 25)} a {formatar_pace(ref_sec - 10)}</td></tr>
+            </table>
+            """
+            st.markdown(tabela_html, unsafe_allow_html=True)
+            
+            st.subheader("⏱️ Estimativa para Outras Distâncias")
+            def prev_tempo_prova(dist_alvo):
+                t_pred_min = min_atual * ((dist_alvo / dist_km) ** 1.06)
+                total_sec = int(round(t_pred_min * 60))
+                h, m, s = total_sec // 3600, (total_sec % 3600) // 60, total_sec % 60
+                if h > 0: return f"{h:02d}:{m:02d}:{s:02d}"
+                return f"{m:02d}:{s:02d}"
+            provas_pred = [3, 5, 10, 15, 21.097, 42.195]
+            rotulos = ["Prova de 3 KM", "Prova de 5 KM", "Prova de 10 KM", "Prova de 15 KM", "Meia Maratona (21 KM)", "Maratona (42 KM)"]
+            linhas_pred = "".join([f'<tr><td class="z-blue"><span class="t-name">{r}</span></td><td class="t-pace">{prev_tempo_prova(p)}</td></tr>' for p, r in zip(provas_pred, rotulos)])
+            st.markdown(f'<table class="evo-table">{linhas_pred}</table>', unsafe_allow_html=True)
+            
+            st.markdown("<div class='aviso-box'><strong>⚠️ Observação:</strong> Os tempos acima são estimativas matemáticas ideais. Provas longas exigem adaptação muscular específica.</div>", unsafe_allow_html=True)
+        except ValueError:
+            st.error("Digite um tempo válido.")
+
+# ==========================================
+# SEÇÃO 2: ÁREA VIP (OBJETIVO ESPECÍFICO)
+# ==========================================
+st.markdown("---")
+st.markdown("### 🚀 2️⃣ Planejamento Específico (Prova Alvo)")
+st.write("Configure sua rotina e gere o macrociclo científico detalhado.")
+
+c1, c2 = st.columns(2)
+with c1:
+    tempo_alvo = st.text_input("Tempo Alvo Desejado", placeholder="Ex: 4500", key="t_alvo")
+    volume_sem = st.number_input("Volume Atual (km/sem)", min_value=15, max_value=120, value=30, step=5)
+    dias_atuais = st.selectbox("Dias de treino ATUAIS/semana", [3, 4, 5, 6])
+with c2:
+    data_prova = st.date_input("Data da Prova Alvo", min_value=date.today() + timedelta(days=7))
+    dias_maximos = st.selectbox("MÁXIMO de dias que pode treinar", [3, 4, 5, 6, 7], index=[3,4,5,6,7].index(max(3, dias_atuais)))
+
+st.write("**Seleção de Rotina:**")
+dias_semana_opcoes = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
+dias_selecionados = st.multiselect("Marque exatamente os dias que você treina:", dias_semana_opcoes, default=["Terça", "Quinta", "Sábado"])
+
+dia_longo = None
+if dias_selecionados:
+    dia_longo = st.selectbox("Qual desses dias será o Treino Longo?", dias_selecionados, index=len(dias_selecionados)-1)
+
+st.markdown("<hr style='border-top: 1px dashed #333; margin: 25px 0px;'>", unsafe_allow_html=True)
+senha_vip = st.text_input("🔑 Código VIP", type="password", placeholder="Insira o código da assessoria")
+wpp_venda = "https://api.whatsapp.com/send?phone=5562981045600&text=Oi%20Raul!%20Quero%20comprar%20um%20Código%20VIP%20para%20minha%20planilha."
+st.markdown(f"<a href='{wpp_venda}' target='_blank' class='link-comprar'>Não tem um código? Clique aqui para comprar.</a>", unsafe_allow_html=True)
+
+if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_container_width=True):
+    if tempo_atual and tempo_alvo and dias_selecionados and dia_longo:
+        if senha_vip.upper() in codigos_validos:
+            try:
+                min_alvo = converter_para_minutos(tempo_alvo)
+                dist_km = distancias[dist_nome]
+                pace_alvo_sec = (min_alvo / dist_km) * 60
+                fator = {3: 1.06, 5: 1.0, 10: 0.93, 21.097: 0.88, 42.195: 0.84}[dist_km]
+                ref_alvo = pace_alvo_sec * fator
+                
+                p_Z1 = f"{formatar_pace(ref_alvo + 75)} a {formatar_pace(ref_alvo + 105)}"
+                p_Z2 = f"{formatar_pace(ref_alvo + 45)} a {formatar_pace(ref_alvo + 75)}"
+                p_Z3 = f"{formatar_pace(ref_alvo + 25)} a {formatar_pace(ref_alvo + 45)}"
+                p_Z4 = f"{formatar_pace(ref_alvo + 5)} a {formatar_pace(ref_alvo + 20)}"
+                p_Z5 = f"{formatar_pace(ref_alvo - 10)} a {formatar_pace(ref_alvo + 5)}"
+                p_Z6 = f"{formatar_pace(ref_alvo - 25)} a {formatar_pace(ref_alvo - 10)}"
+                
+                pace_tiro = ref_alvo - 10
+                
+                dias_restantes = (data_prova - date.today()).days
+                semanas_totais = math.ceil(dias_restantes / 7)
+                
+                st.success(f"Projeto liberado! Faltam {semanas_totais} semanas para a prova.")
+                
+                st.divider()
+                st.subheader("📅 Periodização Científica (Regra 80/20)")
+                
+                dias_ordenados = sorted(dias_selecionados, key=lambda x: dias_semana_ordem[x])
+                outros_dias = [d for d in dias_ordenados if d != dia_longo]
+                num_dias = len(dias_ordenados)
+                
+                ciclo_exibicao = min(semanas_totais, 20) 
+                dados_pdf = []
+                
+                for sem in range(1, ciclo_exibicao + 1):
+                    semanas_faltando = ciclo_exibicao - sem
+                    
+                    if semanas_faltando <= 1:
+                        fase = "Polimento (Tapering)"
+                        v_sem = round(volume_sem * (0.4 if semanas_faltando == 0 else 0.65))
+                        treino_forte = f"Bloco Z3: {p_Z3}"
+                    elif sem <= (ciclo_exibicao * 0.35):
+                        fase = "Base Aeróbica"
+                        v_sem = round(volume_sem * (1 + (sem * 0.05))) 
+                        treino_forte = f"Fartlek: 1km Forte (Percepção) / 1km Leve ({p_Z1})"
+                    else:
+                        fase = "Fase Específica"
+                        v_sem = round(volume_sem * 1.25) 
+                        if sem % 2 == 0:
+                            treino_forte = f"8x400m (Pace: {p_Z5}) c/ 1' rec"
+                        else:
+                            treino_forte = f"5x1000m (Pace: {p_Z5}) c/ 2'30\" rec"
+                        if semanas_faltando == 3: # Pico
+                            treino_forte = f"Limiar: 2x 3km Z4 ({p_Z4}) c/ 3' rec"
+                    
+                    tabela = []
+                    aq_dq = 1.5 if v_sem < 30 else 2
+                    
+                    vol_longo = max(4, round(v_sem * 0.35))
+                    
+                    if fase == "Fase Específica" and vol_longo >= 12:
+                        aq_longo = math.floor(vol_longo * 0.25)
+                        dq_longo = math.floor(vol_longo * 0.15)
+                        bloco = vol_longo - aq_longo - dq_longo
+                        estr_longo = f"{aq_longo}km Aq ({p_Z1}) + {bloco}km Bloco Z3/Z4 ({p_Z3}) + {dq_longo}km Desaq ({p_Z1})"
+                    else:
+                        estr_longo = f"{aq_dq}km Aq ({p_Z1}) + {vol_longo - 2*aq_dq}km Z2 ({p_Z2}) + {aq_dq}km Desaq ({p_Z1})"
+
+                    if num_dias <= 2:
+                        tabela.append({"Dia": dia_longo, "Treino": f"{v_sem}km", "Estrutura": estr_longo})
+                    else:
+                        vol_forte = max(3, round(v_sem * 0.20))
+                        vol_restante = v_sem - vol_longo - vol_forte
+                        
+                        if len(outros_dias) >= 1:
+                            tabela.append({"Dia": outros_dias[0], "Treino": f"{vol_forte}km", "Estrutura": f"{aq_dq}km Aq ({p_Z1}) + {treino_forte} + Desaq Livre"})
+                        if len(outros_dias) >= 2:
+                            vol_leve = max(3, round(vol_restante / (len(outros_dias)-1)))
+                            for d_extra in outros_dias[1:]:
+                                tabela.append({"Dia": d_extra, "Treino": f"{vol_leve}km", "Estrutura": f"Rodagem Totalmente Leve ({p_Z1})"})
+                        
+                        tabela.append({"Dia": dia_longo, "Treino": f"{vol_longo}km", "Estrutura": estr_longo})
+                    
+                    tabela = sorted(tabela, key=lambda x: dias_semana_ordem[x["Dia"]])
+                    dados_pdf.append({"semana": sem, "fase": fase, "volume": v_sem, "treinos": tabela})
+                    
+                    with st.expander(f"Semana {sem} - {fase} | Vol: {v_sem} km"):
+                        html_treinos = ""
+                        for tr in tabela:
+                            html_treinos += f"<div class='treino-box'><div class='treino-dia'>{tr['Dia']} • {tr['Treino']}</div>{tr['Estrutura']}</div>"
+                        st.markdown(html_treinos, unsafe_allow_html=True)
+
+                # ==========================================
+                # GERAÇÃO DO PDF - RAUL ROMÃO ASSESSORIA
+                # ==========================================
+                st.markdown("<hr style='border-top: 1px dashed #333; margin: 30px 0px;'>", unsafe_allow_html=True)
+                st.subheader("📥 Download da Planilha PDF")
+                
+                pdf = FPDF()
+                pdf.add_page()
+                pdf.set_font("Arial", 'B', 22)
+                pdf.set_text_color(0, 174, 239)
+                pdf.cell(190, 10, "RAUL ROMAO", ln=True, align='C')
+                pdf.set_font("Arial", 'B', 10)
+                pdf.set_text_color(120, 120, 120)
+                pdf.cell(190, 5, "ASSESSORIA ESPORTIVA", ln=True, align='C')
+                pdf.ln(5)
+                
+                pdf.set_font("Arial", '', 11)
+                pdf.set_text_color(50, 50, 50)
+                pdf.cell(190, 6, f"Distancia: {dist_nome}  |  Prova: {data_prova.strftime('%d/%m/%Y')} ({semanas_totais} sem.)", ln=True, align='C')
+                pdf.set_font("Arial", 'B', 11)
+                pdf.cell(190, 6, f"TEMPO ATUAL: {tempo_atual}   >>>   TEMPO ALVO: {tempo_alvo}", ln=True, align='C')
+                pdf.ln(6)
+                
+                pdf.set_font("Arial", 'B', 10)
+                pdf.set_text_color(0, 0, 0)
+                pdf.cell(190, 7, "ZONAS DE TREINAMENTO (RITMOS ALVO):", ln=True)
+                
+                pdf.set_font("Arial", 'B', 9)
+                pdf.set_fill_color(220, 245, 225); pdf.set_text_color(20, 100, 30)
+                pdf.cell(40, 7, " Z1 (Regenerativo)", border=1, fill=True)
+                pdf.cell(55, 7, f" {p_Z1}", border=1, fill=True, ln=True)
+                pdf.cell(40, 7, " Z2 (Endurance)", border=1, fill=True)
+                pdf.cell(55, 7, f" {p_Z2}", border=1, fill=True, ln=True)
+                
+                pdf.set_fill_color(255, 245, 200); pdf.set_text_color(150, 100, 0)
+                pdf.cell(40, 7, " Z3 (Tempo Run)", border=1, fill=True)
+                pdf.cell(55, 7, f" {p_Z3}", border=1, fill=True, ln=True)
+                pdf.cell(40, 7, " Z4 (Limiar)", border=1, fill=True)
+                pdf.cell(55, 7, f" {p_Z4}", border=1, fill=True, ln=True)
+                
+                pdf.set_fill_color(250, 215, 215); pdf.set_text_color(150, 20, 20)
+                pdf.cell(40, 7, " Z5 (VO2 / Tiros)", border=1, fill=True)
+                pdf.cell(55, 7, f" {p_Z5}", border=1, fill=True, ln=True)
+                
+                pdf.ln(6)
+                pdf.set_text_color(0, 0, 0)
+                
+                for sem_info in dados_pdf:
+                    pdf.set_font("Arial", 'B', 10)
+                    pdf.set_fill_color(230, 230, 230)
+                    pdf.cell(190, 7, f" Semana {sem_info['semana']} - {sem_info['fase']} | Volume: {sem_info['volume']}km", border=1, ln=True, fill=True)
+                    
+                    for tr in sem_info['treinos']:
+                        pdf.set_font("Arial", 'B', 9)
+                        pdf.cell(40, 6, f" {tr['Dia']} ({tr['Treino']}):")
+                        pdf.set_font("Arial", '', 9)
+                        texto_limpo = tr['Estrutura'].replace("é", "e").replace("á", "a").replace("í", "i").replace("ó", "o").replace("ú", "u").replace("ç", "c").replace("ã", "a").replace("õ", "o").replace('"', " seg")
+                        pdf.multi_cell(150, 6, f"{texto_limpo}")
+                    pdf.ln(3)
+                
+                pdf.ln(2)
+                pdf.set_font("Arial", 'I', 8)
+                pdf.set_text_color(120, 120, 120)
+                pdf.multi_cell(190, 4, "AVISO: Planilha preditiva baseada na proporcao 80/20. O treinamento seguro exige acompanhamento direto de um Profissional de Educacao Fisica.")
+                
+                pdf_bytes = bytes(pdf.output())
+                
+                st.download_button(label="📄 BAIXAR PLANILHA PDF (Raul Romão)", data=pdf_bytes, file_name="RaulRomao_Assessoria.pdf", mime="application/pdf", type="primary", use_container_width=True)
+                
+                st.markdown("<div class='disclaimer-planilha'><strong>⚠️ AUTO-REGULAÇÃO:</strong> A corrida exige ajustes vivos. Treinar sem respeitar o feedback do corpo leva a lesões. Para um ajuste humanizado, contrate a assessoria.</div>", unsafe_allow_html=True)
+                
+            except ValueError:
+                st.error("Erro numérico. Verifique os tempos.")
+        else:
+            st.error("🔒 Código VIP incorreto. Tente novamente.")
+    else:
+        st.warning("⚠️ Selecione os dias da semana, dia longo e tempos para o VIP funcionar.")
