@@ -250,4 +250,4 @@ if btn_vip:
         else:
             st.error("🔒 Código VIP incorreto ou inválido. Tente novamente ou adquira um passe.")
     else:
-        st.warning("⚠️ Por
+        st.warning("⚠️ Por favor, preencha a Distância, seu Tempo Atual e seu Tempo Alvo para o VIP funcionar.")
