@@ -24,7 +24,6 @@ st.markdown("""
         font-size: 0.9rem; margin-bottom: 20px; letter-spacing: 1px;
     }
     
-    /* Botões */
     button[kind="primary"] {
         background-color: #00AEEF !important; color: white !important; font-weight: 900 !important; 
         border: none !important; height: 60px !important; border-radius: 8px !important; 
@@ -47,7 +46,6 @@ st.markdown("""
         margin-top: 5px; margin-bottom: 20px; font-weight: bold; text-align: center;
     }
     
-    /* TABELAS */
     .evo-table {
         width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 25px;
         background-color: #111111; border-radius: 8px; overflow: hidden;
@@ -213,7 +211,7 @@ if btn_vip:
                 fator = {3: 1.06, 5: 1.0, 10: 0.93, 21.097: 0.88, 42.195: 0.84}[dist_km]
                 ref_alvo = pace_alvo_sec * fator
                 
-                # ZONAS ALVO
+                # ZONAS ALVO (Strings para injetar na planilha)
                 p_Z1 = f"{formatar_pace(ref_alvo + 75)} a {formatar_pace(ref_alvo + 105)}"
                 p_Z2 = f"{formatar_pace(ref_alvo + 45)} a {formatar_pace(ref_alvo + 75)}"
                 p_Z3 = f"{formatar_pace(ref_alvo + 25)} a {formatar_pace(ref_alvo + 45)}"
@@ -253,13 +251,13 @@ if btn_vip:
                     semanas_faltando = ciclo_exibicao - sem
                     
                     if semanas_faltando <= 1:
-                        fase = "Polimento / Tapering (Prova!)"
+                        fase = "Polimento (Prova!)"
                         v_sem = round(volume_sem * (0.4 if semanas_faltando == 0 else 0.65))
                     elif sem <= (ciclo_exibicao * 0.4):
-                        fase = "Base Aerobica (Construcao)"
+                        fase = "Base Aerobica"
                         v_sem = round(volume_sem * (1 + (sem * 0.05))) 
                     else:
-                        fase = "Fase Especifica (Choque)"
+                        fase = "Fase Especifica"
                         v_sem = round(volume_sem * 1.25) 
                         
                     dias_usados = min(dias_maximos, dias_treino + (1 if v_sem > volume_sem * 1.15 and dias_treino < dias_maximos else 0))
@@ -298,7 +296,7 @@ if btn_vip:
                         
                         tabela = [
                             {"Dia": "Treino 1", "Total": f"{v_dia1}km", "Estrutura": f"Soltura continua ({p_Z1})"},
-                            {"Dia": "Treino 2", "Total": f"{v_dia2}km", "Estrutura": f"{aq_dq}km Aq ({p_Z1}) + Tiros de 1km ({p_T1000}) + {aq_dq}km Desaq ({p_Z1})"},
+                            {"Dia": "Treino 2", "Total": f"{v_dia2}km", "Estrutura": f"{aq_dq}km Aq ({p_Z1}) + Tiros 1km ({p_T1000}) + {aq_dq}km Desaq ({p_Z1})"},
                             {"Dia": "Treino 3", "Total": f"{v_dia3}km", "Estrutura": f"1km Aq ({p_Z1}) + {max(1, v_dia3-2)}km Leve ({p_Z2}) + 1km Desaq ({p_Z1})"},
                             {"Dia": "Treino 4", "Total": f"{v_dia4}km", "Estrutura": f"1km Aq ({p_Z1}) + {max(1, v_dia4-2)}km Leve ({p_Z1}) + 1km Desaq ({p_Z1})"},
                             {"Dia": "Treino 5", "Total": f"{v_dia5}km", "Estrutura": f"{aq_dq}km Aq ({p_Z1}) + {max(2, v_dia5-(aq_dq*2))}km Longo ({p_Z2}) + {aq_dq}km Desaq ({p_Z1})"}
@@ -312,7 +310,7 @@ if btn_vip:
                         st.dataframe(pd.DataFrame(tabela), hide_index=True)
 
                 # ==========================================
-                # GERAÇÃO DO ARQUIVO PDF (Fórmula Enxuta)
+                # GERAÇÃO DO ARQUIVO PDF (CORRIGIDO PARA LARGURA W=190)
                 # ==========================================
                 st.markdown("<hr style='border-top: 1px dashed #333; margin: 30px 0px;'>", unsafe_allow_html=True)
                 st.subheader("📥 Download da Planilha Completa")
@@ -322,47 +320,46 @@ if btn_vip:
                 pdf.add_page()
                 pdf.set_font("Arial", 'B', 16)
                 pdf.set_text_color(0, 174, 239)
-                pdf.cell(0, 10, "EVOLUTION RUN - PLANILHA VIP", ln=True, align='C')
+                pdf.cell(190, 10, "EVOLUTION RUN - PLANILHA VIP", ln=True, align='C')
                 
                 pdf.set_font("Arial", '', 12)
                 pdf.set_text_color(50, 50, 50)
-                pdf.cell(0, 8, f"Objetivo: {dist_nome} em {tempo_alvo}", ln=True, align='C')
-                pdf.cell(0, 8, f"Data da Prova: {data_prova.strftime('%d/%m/%Y')} ({semanas_totais} semanas)", ln=True, align='C')
+                pdf.cell(190, 8, f"Objetivo: {dist_nome} em {tempo_alvo}", ln=True, align='C')
+                pdf.cell(190, 8, f"Data da Prova: {data_prova.strftime('%d/%m/%Y')} ({semanas_totais} semanas)", ln=True, align='C')
                 pdf.ln(5)
                 
                 # Zonas no PDF
                 pdf.set_font("Arial", 'B', 11)
                 pdf.set_text_color(0, 0, 0)
-                pdf.cell(0, 8, "RITMOS ALVO (PACES):", ln=True)
+                pdf.cell(190, 8, "RITMOS ALVO (PACES):", ln=True)
                 pdf.set_font("Arial", '', 10)
-                pdf.cell(0, 6, f"- Leve / Regenerativo (Z1/Z2): {p_Z1} / {p_Z2}", ln=True)
-                pdf.cell(0, 6, f"- Moderado / Limiar (Z3/Z4): {p_Z3} / {p_Z4}", ln=True)
-                pdf.cell(0, 6, f"- Tiros / Pista (Z5): {p_Z5} | Ref: {p_T1000} (1000m)", ln=True)
+                pdf.cell(190, 6, f"- Leve / Regenerativo (Z1/Z2): {p_Z1} / {p_Z2}", ln=True)
+                pdf.cell(190, 6, f"- Moderado / Limiar (Z3/Z4): {p_Z3} / {p_Z4}", ln=True)
+                pdf.cell(190, 6, f"- Tiros / Pista (Z5): {p_Z5} | Ref: {p_T1000} (1000m)", ln=True)
                 pdf.ln(5)
                 
-                # Treinos no PDF
+                # Treinos no PDF (LARGURA FIXADA PARA NÃO QUEBRAR)
                 for sem_info in dados_pdf:
                     pdf.set_font("Arial", 'B', 11)
                     pdf.set_fill_color(240, 240, 240)
-                    pdf.cell(0, 8, f"Semana {sem_info['semana']} - {sem_info['fase']} | Volume: {sem_info['volume']}km", border=1, ln=True, fill=True)
+                    pdf.cell(190, 8, f"Semana {sem_info['semana']} - {sem_info['fase']} | Volume: {sem_info['volume']}km", border=1, ln=True, fill=True)
                     
                     pdf.set_font("Arial", '', 9)
                     for tr in sem_info['treinos']:
+                        # Texto blindado contra caracteres especiais
                         texto_treino = f"{tr['Dia']} ({tr['Total']}): {tr['Estrutura']}"
-                        # Remover emojis ou caracteres estranhos para o PDF
-                        texto_treino = texto_treino.encode('latin-1', 'replace').decode('latin-1')
-                        pdf.multi_cell(0, 6, texto_treino)
+                        texto_limpo = texto_treino.replace("é", "e").replace("á", "a").replace("í", "i").replace("ó", "o").replace("ú", "u").replace("ç", "c").replace("ã", "a").replace("õ", "o")
+                        
+                        pdf.multi_cell(190, 6, texto_limpo)
                     pdf.ln(3)
                 
                 pdf.ln(5)
                 pdf.set_font("Arial", 'I', 8)
                 pdf.set_text_color(150, 150, 150)
-                pdf.multi_cell(0, 5, "AVISO: Esta e uma planilha estatica e preditiva. Para minimizar riscos de lesoes e ter uma evolucao monitorada, realize o acompanhamento direto com um Profissional de Educacao Fisica.")
+                pdf.multi_cell(190, 5, "AVISO: Esta e uma planilha estatica e preditiva. Para minimizar riscos de lesoes e ter uma evolucao monitorada, realize o acompanhamento direto com um Profissional de Educacao Fisica.")
                 
-                # Gera o arquivo final em Bytes
-                pdf_bytes = pdf.output()
+                pdf_bytes = pdf.output(dest='S').encode('latin-1')
                 
-                # BOTÃO DE DOWNLOAD DO STREAMLIT
                 st.download_button(
                     label="📄 CLIQUE AQUI PARA BAIXAR O PDF",
                     data=pdf_bytes,
@@ -376,7 +373,7 @@ if btn_vip:
                 <div class="disclaimer-planilha">
                     <strong>⚠️ ATENÇÃO: AUTO-REGULAÇÃO E RISCOS</strong><br>
                     Esta periodização é matemática e estática. A planilha não sabe se você dormiu mal, se teve um dia estressante, se gripou ou se sentiu uma dor na canela.<br><br>
-                    <strong>Para um ajuste humanizado, análise de fadiga e segurança no seu Recorde Pessoal, o acompanhamento de um Profissional de Educação Física é indispensável.</strong>
+                    <strong>Para um ajuste humanizado, análise de fadiga e segurança no seu Recorde Pessoal, o acompanhamento de um Profissional de Educação Fisica é indispensável.</strong>
                 </div>
                 """, unsafe_allow_html=True)
                 
