@@ -336,4 +336,24 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                         pdf.set_font("Arial", 'B', 9)
                         pdf.cell(45, 7, f" {tr['Dia']} ({tr['Treino']}):")
                         pdf.set_font("Arial", '', 9)
-                        texto_limpo = tr['Estrutura'].replace("é", "e").replace("á", "a").replace("í", "i").replace("ó", "o").replace("ú", "u").replace
+                        texto_limpo = tr['Estrutura'].replace("é", "e").replace("á", "a").replace("í", "i").replace("ó", "o").replace("ú", "u").replace("ç", "c").replace("ã", "a").replace("õ", "o").replace('"', " seg")
+                        pdf.multi_cell(145, 7, f"{texto_limpo}")
+                    pdf.ln(3)
+                
+                pdf.ln(2)
+                pdf.set_font("Arial", 'I', 8)
+                pdf.set_text_color(120, 120, 120)
+                pdf.multi_cell(190, 4, "AVISO: Planilha preditiva baseada na proporcao 80/20. O treinamento seguro exige acompanhamento direto de um Profissional de Educacao Fisica.")
+                
+                pdf_bytes = bytes(pdf.output())
+                
+                st.download_button(label="📄 BAIXAR PLANILHA PDF (Raul Romão)", data=pdf_bytes, file_name="RaulRomao_Assessoria.pdf", mime="application/pdf", type="primary", use_container_width=True)
+                
+                st.markdown("<div class='disclaimer-planilha'><strong>⚠️ AUTO-REGULAÇÃO:</strong> A corrida exige ajustes vivos. Treinar sem respeitar o feedback do corpo leva a lesões. Para um ajuste humanizado, contrate a assessoria.</div>", unsafe_allow_html=True)
+                
+            except ValueError:
+                st.error("Erro numérico. Verifique os tempos.")
+        else:
+            st.error("🔒 Código VIP incorreto. Tente novamente.")
+    else:
+        st.warning("⚠️ Marque os dias da semana, o dia do longo e preencha os tempos para o VIP funcionar.")
