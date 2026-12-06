@@ -52,7 +52,6 @@ st.markdown("""
         background-color: #111111; border-radius: 8px; overflow: hidden;
         box-shadow: 0 4px 10px rgba(0,0,0,0.4);
     }
-    /* Deixando mais "juntinho" */
     .evo-table td { padding: 10px 12px; border-bottom: 1px solid #1e1e1e; vertical-align: middle; }
     .evo-table tr:last-child td { border-bottom: none; }
     
@@ -60,7 +59,7 @@ st.markdown("""
     .z-green { border-left: 5px solid #28a745; }
     .z-yellow { border-left: 5px solid #ffc107; }
     .z-red { border-left: 5px solid #dc3545; }
-    .z-blue { border-left: 5px solid #00AEEF; } /* Borda para as previsões */
+    .z-blue { border-left: 5px solid #00AEEF; } 
     
     /* Etiquetas Coloridas (Badges) */
     .badge {
@@ -148,54 +147,36 @@ if btn_gratis:
             tabela_html = f"""
             <table class="evo-table">
                 <tr>
-                    <td class="z-green">
-                        <span class="badge bg-green">Z1</span><span class="t-name">Regenerativo</span>
-                        <span class="t-desc">Intensidade Leve</span>
-                    </td>
+                    <td class="z-green"><span class="badge bg-green">Z1</span><span class="t-name">Regenerativo</span><span class="t-desc">Intensidade Leve</span></td>
                     <td class="t-pace">{formatar_pace(ref_sec + 75)} a {formatar_pace(ref_sec + 105)}</td>
                 </tr>
                 <tr>
-                    <td class="z-green">
-                        <span class="badge bg-green">Z2</span><span class="t-name">Endurance</span>
-                        <span class="t-desc">Intensidade Leve</span>
-                    </td>
+                    <td class="z-green"><span class="badge bg-green">Z2</span><span class="t-name">Endurance</span><span class="t-desc">Intensidade Leve</span></td>
                     <td class="t-pace">{formatar_pace(ref_sec + 45)} a {formatar_pace(ref_sec + 75)}</td>
                 </tr>
                 <tr>
-                    <td class="z-yellow">
-                        <span class="badge bg-yellow">Z3</span><span class="t-name">Tempo Run</span>
-                        <span class="t-desc">Intensidade Moderada</span>
-                    </td>
+                    <td class="z-yellow"><span class="badge bg-yellow">Z3</span><span class="t-name">Tempo Run</span><span class="t-desc">Intensidade Moderada</span></td>
                     <td class="t-pace">{formatar_pace(ref_sec + 25)} a {formatar_pace(ref_sec + 45)}</td>
                 </tr>
                 <tr>
-                    <td class="z-yellow">
-                        <span class="badge bg-yellow">Z4</span><span class="t-name">Limiar</span>
-                        <span class="t-desc">Intensidade Alta</span>
-                    </td>
+                    <td class="z-yellow"><span class="badge bg-yellow">Z4</span><span class="t-name">Limiar</span><span class="t-desc">Intensidade Alta</span></td>
                     <td class="t-pace">{formatar_pace(ref_sec + 5)} a {formatar_pace(ref_sec + 20)}</td>
                 </tr>
                 <tr>
-                    <td class="z-red">
-                        <span class="badge bg-red">Z5</span><span class="t-name">VO2 Máx</span>
-                        <span class="t-desc">Intensidade Muito Alta</span>
-                    </td>
+                    <td class="z-red"><span class="badge bg-red">Z5</span><span class="t-name">VO2 Máx</span><span class="t-desc">Intensidade Muito Alta</span></td>
                     <td class="t-pace">{formatar_pace(ref_sec - 10)} a {formatar_pace(ref_sec + 5)}</td>
                 </tr>
                 <tr>
-                    <td class="z-red">
-                        <span class="badge bg-red">Z6</span><span class="t-name">Velocidade</span>
-                        <span class="t-desc">Intensidade Crítica</span>
-                    </td>
+                    <td class="z-red"><span class="badge bg-red">Z6</span><span class="t-name">Velocidade</span><span class="t-desc">Intensidade Crítica</span></td>
                     <td class="t-pace">{formatar_pace(ref_sec - 25)} a {formatar_pace(ref_sec - 10)}</td>
                 </tr>
             </table>
             """
             st.markdown(tabela_html, unsafe_allow_html=True)
             
-            # NOVA TABELA DE ESTIMATIVA DE PROVAS
+            # TABELA DE ESTIMATIVA DE PROVAS BLINDADA CONTRA ERROS
             st.subheader("⏱️ Estimativa para Outras Distâncias")
-            st.markdown("<p style='font-size:0.85rem; color:#888; margin-top:-10px;'>Estimativa estatística de conclusão em cenário perfeito:</p>", unsafe_allow_html=True)
+            st.markdown("<p style='font-size:0.85rem; color:#888; margin-top:-10px;'>Estimativa estatística de conclusão em cenário ideal:</p>", unsafe_allow_html=True)
             
             def prev_tempo_prova(dist_alvo):
                 t_pred_min = min_atual * ((dist_alvo / dist_km) ** 1.06)
@@ -207,23 +188,12 @@ if btn_gratis:
             provas_pred = [3, 5, 10, 15, 21.097, 42.195]
             rotulos = ["Prova de 3 KM", "Prova de 5 KM", "Prova de 10 KM", "Prova de 15 KM", "Meia Maratona (21 KM)", "Maratona (42 KM)"]
             
-            # Gera as linhas da tabela dinamicamente
+            # Gerando as linhas HTML sem quebras de linha que confundem o Streamlit
             linhas_pred = ""
             for p_dist, rotulo in zip(provas_pred, rotulos):
-                linhas_pred += f"""
-                <tr>
-                    <td class="z-blue">
-                        <span class="t-name">{rotulo}</span>
-                    </td>
-                    <td class="t-pace">{prev_tempo_prova(p_dist)}</td>
-                </tr>
-                """
+                linhas_pred += f'<tr><td class="z-blue"><span class="t-name">{rotulo}</span></td><td class="t-pace">{prev_tempo_prova(p_dist)}</td></tr>'
                 
-            tabela_pred_html = f"""
-            <table class="evo-table">
-                {linhas_pred}
-            </table>
-            """
+            tabela_pred_html = f'<table class="evo-table">{linhas_pred}</table>'
             st.markdown(tabela_pred_html, unsafe_allow_html=True)
             
             # AVISO SOBRE A ESTIMATIVA
@@ -285,7 +255,6 @@ if btn_vip:
                 
                 st.success(f"Código validado! Faltam {semanas_totais} semanas para a sua prova.")
                 
-                # CÓDIGO DO VIP SE MANTÉM IGUAL:
                 st.divider()
                 st.subheader(f"🎯 Zonas de Treinamento (Focadas no Tempo Alvo)")
                 z1, z2, z3 = st.columns(3)
