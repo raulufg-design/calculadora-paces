@@ -157,7 +157,7 @@ if dist_nome in ["3 km", "5 km", "10 km"]:
     sugestao_dias = "3 a 4 dias"
 elif dist_nome == "15 km" or dist_nome == "21 km":
     sugestao_dias = "4 a 5 dias"
-else: # 42km
+else:
     sugestao_dias = "5 a 6 dias" if "Avançado" in experiencia else "4 a 5 dias"
 
 st.info(f"💡 **Recomendação Evolution:** Para a prova de {dist_nome} no nível {experiencia.split(' ')[0]}, recomendamos treinar **{sugestao_dias} na semana** para blindar o corpo contra lesões.")
@@ -222,7 +222,7 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                     if posicao_ciclo == 0: mult_vol = 1.05
                     elif posicao_ciclo == 1: mult_vol = 1.10
                     elif posicao_ciclo == 2: mult_vol = 1.15
-                    else: mult_vol = 0.90 # Semana de choque/recuperação
+                    else: mult_vol = 0.90
                     
                     if semanas_faltando <= 1:
                         fase = "Polimento (Tapering)"
@@ -234,7 +234,6 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                         if sem % 2 == 0:
                             treino_forte_info = {"tipo": "Fartlek", "dist_km": 4, "desc": f"Fartlek: 2km Forte (Z4) / 2km Leve (Z2)"}
                         else:
-                            # 10x 100m = 2km (1km subindo + 1km descendo)
                             treino_forte_info = {"tipo": "Rampa", "dist_km": 2, "desc": f"Treino de Rampa: 10x 100m subida forte c/ descida leve"}
                     else:
                         fase = "Fase Específica"
@@ -243,23 +242,18 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                         
                         if not is_long_dist:
                             if sem % 2 == 0:
-                                # 12x 200m = 2.4km (Arredondado para 3km de impacto total)
                                 treino_forte_info = {"tipo": "Tiros Curtos", "dist_km": 3, "desc": f"Tiros Curtos: 12x 200m ({p_Z6}) c/ 45\" rec"}
                             else:
-                                # 8x 400m = 3.2km (Arredondado para 4)
                                 treino_forte_info = {"tipo": "Tiros Médios", "dist_km": 4, "desc": f"Tiros Médios: 8x 400m ({p_Z5}) c/ 1' rec"}
                         else:
                             if sem % 3 == 0:
-                                # 3x 2000m = 6km
                                 treino_forte_info = {"tipo": "Limiar Longo", "dist_km": 6, "desc": f"Limiar Fracionado: 3x 2000m (Pace: {p_Z4}) c/ 3' rec"}
                             elif sem % 3 == 1:
-                                # Tempo run contínuo 6km
                                 treino_forte_info = {"tipo": "Tempo Run", "dist_km": 6, "desc": f"Tempo Run: 6km contínuos em Limiar ({p_Z4})"}
                             else:
-                                # 5x 1000m = 5km
                                 treino_forte_info = {"tipo": "Tiros Longos", "dist_km": 5, "desc": f"Tiros Longos: 5x 1000m (Pace: {p_Z5}) c/ 2' rec"}
                                 
-                        if semanas_faltando == 3: # Pico
+                        if semanas_faltando == 3:
                             treino_forte_info = {"tipo": "Tiros Longos", "dist_km": 4, "desc": f"Tiros Longos: 4x 1000m ({p_Z4}) c/ 3' rec"}
                     
                     dias_finais_semana = list(dias_ordenados)
@@ -285,7 +279,7 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                     dia_qualidade_2 = outros_dias_calc[2] if len(outros_dias_calc) > 2 else None
 
                     vol_forte = max(4, round(v_sem * 0.20))
-                    vol_qual_2 = 0 # Previne o NameError
+                    vol_qual_2 = 0
                     
                     if dia_qualidade_2:
                         vol_qual_2 = max(3, round(v_sem * 0.15))
@@ -295,11 +289,9 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                             tabela.append({"Dia": dia, "Treino": f"{vol_longo}km", "Estrutura": estr_longo})
                             
                         elif dia == dia_forte:
-                            # MATEMÁTICA À PROVA DE FALHAS: Se o dia tem 10km e a rampa é 2km, o sistema joga os 8km pro aquecimento/desaquecimento
                             vol_especifico = math.ceil(treino_forte_info['dist_km'])
                             desaq_f = 2
                             aq_f = max(1, vol_forte - vol_especifico - desaq_f) 
-                            # Evitando que o aquecimento fique com distâncias impossíveis
                             if aq_f < 1: aq_f = 1
                             if (aq_f + vol_especifico + desaq_f) > vol_forte:
                                 vol_forte = aq_f + vol_especifico + desaq_f
@@ -314,38 +306,4 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                             qtd_dias_leves = len(outros_dias_calc) - (1 if dia_forte else 0) - (1 if dia_qualidade_2 else 0)
                             vol_disponivel_leve = v_sem - vol_longo - vol_forte - vol_qual_2
                             
-                            vol_leve_dia = max(2, round(vol_disponivel_leve / max(1, qtd_dias_leves)))
-                            # Sem poluição de Z1. Somente a zona de Pace do Z2.
-                            tabela.append({"Dia": dia, "Treino": f"{vol_leve_dia}km", "Estrutura": f"Treino Leve: Rodagem Contínua ({p_Z2})"})
-                    
-                    tabela = sorted(tabela, key=lambda x: dias_semana_ordem.get(x["Dia"], 99))
-                    dados_pdf.append({"semana": sem, "fase": fase, "volume": v_sem, "treinos": tabela})
-                    
-                    with st.expander(f"Semana {sem} - {fase} | Volume: {v_sem} km"):
-                        st.dataframe(pd.DataFrame(tabela), hide_index=True)
-
-                # ==========================================
-                # GERAÇÃO DO PDF - IDENTIDADE VISUAL RAUL ROMÃO
-                # ==========================================
-                st.markdown("<hr style='border-top: 1px dashed #333; margin: 30px 0px;'>", unsafe_allow_html=True)
-                st.subheader("📥 Download da Planilha Oficial")
-                
-                pdf = FPDF()
-                pdf.add_page()
-                
-                # FAIXA PRETA E LOGO
-                pdf.set_fill_color(13, 13, 13)
-                pdf.rect(0, 0, 210, 45, 'F')
-                
-                try:
-                    pdf.image("RAUL ROMÃO PNG 2.png", x=35, y=5, w=140)
-                    pdf.ln(45)
-                except:
-                    pdf.set_font("Arial", 'B', 24)
-                    pdf.set_text_color(0, 174, 239)
-                    pdf.cell(0, 15, "RAUL ROMAO - ASSESSORIA ESPORTIVA", ln=True, align='C')
-                    pdf.ln(10)
-                
-                # DADOS DO ATLETA (CAIXA DESTAQUE)
-                pdf.set_font("Arial", 'B', 12)
-                pdf.set_text_color(0, 1
+                            vol_leve_
