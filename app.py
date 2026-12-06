@@ -5,7 +5,7 @@ import math
 
 st.set_page_config(page_title="Evolution Run - Periodização", page_icon="🏃", layout="centered")
 
-# CSS Avançado: Botões, Tabela de Zonas Coloridas e Cards de Previsão
+# CSS Avançado: Tabela Premium Compacta e Cores de Intensidade
 st.markdown("""
     <style>
     #MainMenu {visibility: hidden;}
@@ -45,29 +45,37 @@ st.markdown("""
         font-size: 0.85rem; color: #00AEEF; text-decoration: none; display: block;
         margin-top: -5px; margin-bottom: 20px; font-weight: bold;
     }
-    .disclaimer-planilha {
-        background-color: rgba(255, 170, 0, 0.1); border-left: 4px solid #FFAA00;
-        padding: 15px; border-radius: 5px; margin-top: 20px; font-size: 0.85rem;
-        color: #ffd480; line-height: 1.5;
-    }
     
-    /* Tabela de Zonas Coloridas */
+    /* --- TABELA DE ZONAS PREMIUM --- */
     .zone-table {
-        width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 30px;
-        background-color: #111111; border-radius: 8px; overflow: hidden;
+        width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 25px;
+        background-color: #111111; border-radius: 10px; overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.5);
     }
-    .zone-table td { padding: 15px; border-bottom: 1px solid #222; }
+    .zone-table td { padding: 12px 15px; border-bottom: 1px solid #222; vertical-align: middle; }
     .zone-table tr:last-child td { border-bottom: none; }
-    .z-green { border-left: 5px solid #28a745; }
-    .z-yellow { border-left: 5px solid #ffc107; }
-    .z-red { border-left: 5px solid #dc3545; }
-    .z-name { font-weight: 700; color: #ddd; font-size: 0.95rem; }
-    .z-desc { font-size: 0.75rem; color: #777; display: block; margin-top: 2px; }
-    .z-pace { font-weight: 900; color: #fff; font-size: 1.1rem; text-align: right; }
+    
+    /* Bordas Laterais Coloridas */
+    .z-green { border-left: 6px solid #28a745; }
+    .z-yellow { border-left: 6px solid #ffc107; }
+    .z-red { border-left: 6px solid #dc3545; }
+    
+    /* Etiquetas Coloridas (Badges) */
+    .badge {
+        display: inline-block; padding: 3px 7px; border-radius: 4px; font-weight: 900; 
+        font-size: 0.75rem; margin-right: 8px; vertical-align: middle;
+    }
+    .bg-green { background-color: rgba(40, 167, 69, 0.15); color: #28a745; }
+    .bg-yellow { background-color: rgba(255, 193, 7, 0.15); color: #ffc107; }
+    .bg-red { background-color: rgba(220, 53, 69, 0.15); color: #dc3545; }
+    
+    .z-name { font-weight: 700; color: #ddd; font-size: 0.95rem; vertical-align: middle; }
+    .z-desc { font-size: 0.75rem; color: #777; display: block; margin-top: 3px; line-height: 1.2; }
+    .z-pace { font-weight: 900; color: #fff; font-size: 1.15rem; text-align: right; }
     
     /* Cards de Previsão */
     .pred-grid {
-        display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 30px;
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px;
     }
     .pred-card {
         background: #111; border-bottom: 3px solid #00AEEF; padding: 12px 5px;
@@ -76,6 +84,16 @@ st.markdown("""
     .pred-dist { color: #888; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
     .pred-time { color: #fff; font-size: 1.1rem; font-weight: 900; margin-top: 3px; }
     
+    .aviso-estimativa {
+        background-color: rgba(255,255,255,0.05); padding: 12px; border-radius: 6px; 
+        font-size: 0.8rem; color: #aaa; margin-bottom: 25px; line-height: 1.4;
+    }
+    
+    .disclaimer-planilha {
+        background-color: rgba(255, 170, 0, 0.1); border-left: 4px solid #FFAA00;
+        padding: 15px; border-radius: 5px; margin-top: 20px; font-size: 0.85rem;
+        color: #ffd480; line-height: 1.5;
+    }
     [data-testid="stDataFrame"] { width: 100%; }
     .streamlit-expanderHeader { font-weight: bold !important; color: #00AEEF !important; }
     </style>
@@ -132,48 +150,48 @@ if btn_gratis:
             
             st.success("Cálculo realizado com sucesso!")
             
-            # TABELA DE ZONAS COM CORES DE INTENSIDADE
+            # TABELA DE ZONAS COM CORES E BADGES
             st.subheader("🛡️ Tabela de Intensidade (Hoje)")
             tabela_html = f"""
             <table class="zone-table">
                 <tr>
                     <td class="z-green">
-                        <span class="z-name">Z1 (Regenerativo)</span>
+                        <span class="badge bg-green">Z1</span><span class="z-name">Regenerativo</span>
                         <span class="z-desc">Intensidade Leve. Limpeza de lactato.</span>
                     </td>
                     <td class="z-pace">{formatar_pace(ref_sec + 75)} a {formatar_pace(ref_sec + 105)}</td>
                 </tr>
                 <tr>
                     <td class="z-green">
-                        <span class="z-name">Z2 (Endurance)</span>
+                        <span class="badge bg-green">Z2</span><span class="z-name">Endurance</span>
                         <span class="z-desc">Intensidade Leve. Construção de base aeróbica.</span>
                     </td>
                     <td class="z-pace">{formatar_pace(ref_sec + 45)} a {formatar_pace(ref_sec + 75)}</td>
                 </tr>
                 <tr>
                     <td class="z-yellow">
-                        <span class="z-name">Z3 (Tempo Run)</span>
+                        <span class="badge bg-yellow">Z3</span><span class="z-name">Tempo Run</span>
                         <span class="z-desc">Intensidade Moderada. Ritmo de rodagem firme.</span>
                     </td>
                     <td class="z-pace">{formatar_pace(ref_sec + 25)} a {formatar_pace(ref_sec + 45)}</td>
                 </tr>
                 <tr>
                     <td class="z-yellow">
-                        <span class="z-name">Z4 (Limiar)</span>
-                        <span class="z-desc">Intensidade Moderada-Forte. Suportar o desconforto.</span>
+                        <span class="badge bg-yellow">Z4</span><span class="z-name">Limiar</span>
+                        <span class="z-desc">Intensidade Alta. Suportar o desconforto.</span>
                     </td>
                     <td class="z-pace">{formatar_pace(ref_sec + 5)} a {formatar_pace(ref_sec + 20)}</td>
                 </tr>
                 <tr>
                     <td class="z-red">
-                        <span class="z-name">Z5 (VO2 Máx)</span>
-                        <span class="z-desc">Intensidade Forte. Tiros longos para fôlego.</span>
+                        <span class="badge bg-red">Z5</span><span class="z-name">VO2 Máx</span>
+                        <span class="z-desc">Intensidade Muito Alta. Tiros longos para fôlego.</span>
                     </td>
                     <td class="z-pace">{formatar_pace(ref_sec - 10)} a {formatar_pace(ref_sec + 5)}</td>
                 </tr>
                 <tr>
                     <td class="z-red">
-                        <span class="z-name">Z6 (Velocidade)</span>
+                        <span class="badge bg-red">Z6</span><span class="z-name">Velocidade</span>
                         <span class="z-desc">Intensidade Crítica. Tiros curtos na pista.</span>
                     </td>
                     <td class="z-pace">{formatar_pace(ref_sec - 25)} a {formatar_pace(ref_sec - 10)}</td>
@@ -182,9 +200,9 @@ if btn_gratis:
             """
             st.markdown(tabela_html, unsafe_allow_html=True)
             
-            # PREVISÃO DE PROVAS (FÓRMULA RIEGEL)
-            st.subheader("⏱️ Predisposição em Outras Provas")
-            st.markdown("<p style='font-size:0.85rem; color:#888; margin-top:-10px;'>Seu tempo estatístico estimado nestas distâncias com o seu condicionamento atual:</p>", unsafe_allow_html=True)
+            # PREVISÃO DE PROVAS
+            st.subheader("⏱️ Estimativa para Outras Distâncias")
+            st.markdown("<p style='font-size:0.85rem; color:#888; margin-top:-10px;'>Baseado no seu ritmo atual, qual seria a estimativa se tudo acontecesse de forma perfeita:</p>", unsafe_allow_html=True)
             
             def prev_tempo_prova(dist_alvo):
                 t_pred_min = min_atual * ((dist_alvo / dist_km) ** 1.06)
@@ -194,20 +212,25 @@ if btn_gratis:
                 return f"{m:02d}:{s:02d}"
 
             provas_pred = [3, 5, 10, 15, 21.097, 42.195]
-            rotulos = ["3 KM", "5 KM", "10 KM", "15 KM", "21 KM (Meia)", "42 KM (Maratona)"]
+            rotulos = ["3 KM", "5 KM", "10 KM", "15 KM", "21 KM", "42 KM"]
             
             cards_html = "<div class='pred-grid'>"
             for p_dist, rotulo in zip(provas_pred, rotulos):
-                # Não mostrar a prova que a pessoa já digitou no teste
-                if p_dist != dist_km:
-                    cards_html += f"""
-                    <div class='pred-card'>
-                        <div class='pred-dist'>{rotulo}</div>
-                        <div class='pred-time'>{prev_tempo_prova(p_dist)}</div>
-                    </div>
-                    """
+                cards_html += f"""
+                <div class='pred-card'>
+                    <div class='pred-dist'>{rotulo}</div>
+                    <div class='pred-time'>{prev_tempo_prova(p_dist)}</div>
+                </div>
+                """
             cards_html += "</div>"
             st.markdown(cards_html, unsafe_allow_html=True)
+            
+            # AVISO SOBRE A ESTIMATIVA
+            st.markdown("""
+            <div class="aviso-estimativa">
+                <strong>⚠️ Observação importante:</strong> Os tempos acima são estimativas matemáticas puras. Concluir provas mais longas (como 21km ou 42km) no tempo projetado exige alto nível de condicionamento, volume de treino específico e adaptação muscular, não dependendo apenas de manter o ritmo do seu teste.
+            </div>
+            """, unsafe_allow_html=True)
 
         except ValueError:
             st.error("Digite um tempo válido (Ex: 5000 ou 25612).")
@@ -228,7 +251,6 @@ with col1:
 with col2:
     data_prova = st.date_input("Data da Prova Alvo", min_value=date.today() + timedelta(days=7))
     senha_vip = st.text_input("Código VIP", type="password", placeholder="Insira o código")
-    # Novo campo: Máximo de dias disponíveis
     dias_maximos = st.selectbox("Máximo de dias disponíveis/semana", [3, 4, 5, 6, 7], index=[3,4,5,6,7].index(max(3, dias_treino)))
     
 wpp_venda = "https://api.whatsapp.com/send?phone=5562981045600&text=Oi%20Raul!%20Como%20faço%20para%20comprar%20um%20Código%20VIP%20e%20liberar%20meu%20planejamento%20para%20a%20prova%20alvo?"
@@ -262,7 +284,6 @@ if btn_vip:
                 
                 st.success(f"Código validado! Faltam {semanas_totais} semanas para a sua prova.")
                 
-                # MANTENDO O CÓDIGO DA SEMANA A SEMANA COMO ESTAVA ANTES AQUI...
                 st.divider()
                 st.subheader(f"🎯 Zonas de Treinamento (Focadas no Tempo Alvo)")
                 z1, z2, z3 = st.columns(3)
@@ -301,7 +322,6 @@ if btn_vip:
                         v_sem = round(volume_sem * 1.25) 
                         
                     with st.expander(f"Semana {sem} - {fase} | Volume: {v_sem} km"):
-                        # Usa os dias_maximos de forma inteligente se o volume aumentar
                         dias_usados = min(dias_maximos, dias_treino + (1 if v_sem > volume_sem * 1.15 and dias_treino < dias_maximos else 0))
                         
                         if dias_usados == 3:
