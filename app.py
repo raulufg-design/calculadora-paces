@@ -6,7 +6,7 @@ from fpdf import FPDF
 
 st.set_page_config(page_title="Raul Romão - Assessoria", page_icon="🏃", layout="centered")
 
-# CSS Avançado e Botão VIP Dourado Restabelecido
+# CSS Avançado e Botão VIP Dourado
 st.markdown("""
     <style>
     #MainMenu {visibility: hidden;}
@@ -108,14 +108,15 @@ if st.button("CALCULAR DIAGNÓSTICO (GRÁTIS)", type="primary", use_container_wi
             st.success("Análise fisiológica concluída com sucesso!")
             
             st.subheader("🛡️ Mapeamento de Zonas de Treino (Hoje)")
+            # ZONAS REAJUSTADAS: Margem estrita de 20 Segundos
             tabela_html = f"""
             <table class="evo-table">
-                <tr><td class="z-green"><span class="badge bg-green">Z1</span><span class="t-name">Regenerativo</span><span class="t-desc">Intensidade Leve</span></td><td class="t-pace">{formatar_pace(ref_sec + 75)} a {formatar_pace(ref_sec + 105)}</td></tr>
-                <tr><td class="z-green"><span class="badge bg-green">Z2</span><span class="t-name">Endurance</span><span class="t-desc">Intensidade Leve</span></td><td class="t-pace">{formatar_pace(ref_sec + 45)} a {formatar_pace(ref_sec + 75)}</td></tr>
+                <tr><td class="z-green"><span class="badge bg-green">Z1</span><span class="t-name">Regenerativo</span><span class="t-desc">Intensidade Muito Leve</span></td><td class="t-pace">{formatar_pace(ref_sec + 70)} a {formatar_pace(ref_sec + 90)}</td></tr>
+                <tr><td class="z-green"><span class="badge bg-green">Z2</span><span class="t-name">Endurance</span><span class="t-desc">Intensidade Leve</span></td><td class="t-pace">{formatar_pace(ref_sec + 45)} a {formatar_pace(ref_sec + 65)}</td></tr>
                 <tr><td class="z-yellow"><span class="badge bg-yellow">Z3</span><span class="t-name">Tempo Run</span><span class="t-desc">Intensidade Moderada</span></td><td class="t-pace">{formatar_pace(ref_sec + 25)} a {formatar_pace(ref_sec + 45)}</td></tr>
-                <tr><td class="z-yellow"><span class="badge bg-yellow">Z4</span><span class="t-name">Limiar</span><span class="t-desc">Intensidade Alta</span></td><td class="t-pace">{formatar_pace(ref_sec + 5)} a {formatar_pace(ref_sec + 20)}</td></tr>
-                <tr><td class="z-red"><span class="badge bg-red">Z5</span><span class="t-name">VO2 Máx</span><span class="t-desc">Intensidade Muito Alta</span></td><td class="t-pace">{formatar_pace(ref_sec - 10)} a {formatar_pace(ref_sec + 5)}</td></tr>
-                <tr><td class="z-red"><span class="badge bg-red">Z6</span><span class="t-name">Velocidade</span><span class="t-desc">Intensidade Crítica</span></td><td class="t-pace">{formatar_pace(ref_sec - 25)} a {formatar_pace(ref_sec - 10)}</td></tr>
+                <tr><td class="z-yellow"><span class="badge bg-yellow">Z4</span><span class="t-name">Limiar</span><span class="t-desc">Intensidade Alta</span></td><td class="t-pace">{formatar_pace(ref_sec + 5)} a {formatar_pace(ref_sec + 25)}</td></tr>
+                <tr><td class="z-red"><span class="badge bg-red">Z5</span><span class="t-name">VO2 Máx</span><span class="t-desc">Intensidade Muito Alta</span></td><td class="t-pace">{formatar_pace(ref_sec - 15)} a {formatar_pace(ref_sec + 5)}</td></tr>
+                <tr><td class="z-red"><span class="badge bg-red">Z6</span><span class="t-name">Velocidade</span><span class="t-desc">Intensidade Crítica</span></td><td class="t-pace">{formatar_pace(ref_sec - 35)} a {formatar_pace(ref_sec - 15)}</td></tr>
             </table>
             """
             st.markdown(tabela_html, unsafe_allow_html=True)
@@ -148,19 +149,19 @@ nome_aluno = st.text_input("Nome Completo do Atleta", placeholder="Ex: João da 
 c1, c2 = st.columns(2)
 with c1:
     tempo_alvo = st.text_input("Tempo Alvo Desejado", placeholder="Ex: 4500", key="t_alvo")
-    volume_sem = st.number_input("Volume Atual (km/semana)", min_value=15, max_value=120, value=30, step=5)
+    volume_sem = st.number_input("Volume Atual (km/sem)", min_value=15, max_value=120, value=30, step=5)
+    dias_atuais = st.selectbox("Dias de treino ATUAIS/sem", [3, 4, 5, 6])
 with c2:
     data_prova = st.date_input("Data da Prova Alvo", min_value=date.today() + timedelta(days=7))
+    dias_maximos = st.selectbox("MÁXIMO de dias livres/sem", [3, 4, 5, 6, 7], index=[3,4,5,6,7].index(max(3, dias_atuais)))
 
 st.write("**Dias e Frequência de Treino:**")
-c3, c4 = st.columns(2)
-with c3:
-    dias_semana_opcoes = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
-    dias_selecionados = st.multiselect("Marque os dias que você vai treinar:", dias_semana_opcoes, default=["Terça", "Quinta", "Sábado"])
-with c4:
-    dia_longo = None
-    if dias_selecionados:
-        dia_longo = st.selectbox("Qual desses dias será o Treino Longo?", dias_selecionados, index=len(dias_selecionados)-1)
+dias_semana_opcoes = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
+dias_selecionados = st.multiselect("Marque os dias que você costuma treinar:", dias_semana_opcoes, default=["Terça", "Quinta", "Sábado"])
+
+dia_longo = None
+if dias_selecionados:
+    dia_longo = st.selectbox("Qual desses dias será o Treino Longo?", dias_selecionados, index=len(dias_selecionados)-1)
 
 st.markdown("<hr style='border-top: 1px dashed #333; margin: 25px 0px;'>", unsafe_allow_html=True)
 senha_vip = st.text_input("🔑 Código VIP", type="password", placeholder="Insira o código da assessoria")
@@ -184,12 +185,13 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                 fator = {3: 1.06, 5: 1.0, 10: 0.93, 21.097: 0.88, 42.195: 0.84}[dist_km]
                 ref_alvo = pace_alvo_sec * fator
                 
-                p_Z1 = f"{formatar_pace(ref_alvo + 75)} a {formatar_pace(ref_alvo + 105)}"
-                p_Z2 = f"{formatar_pace(ref_alvo + 45)} a {formatar_pace(ref_alvo + 75)}"
+                # ZONAS ALVO COM GAP DE 20 SEGUNDOS (CRAVADAS)
+                p_Z1 = f"{formatar_pace(ref_alvo + 70)} a {formatar_pace(ref_alvo + 90)}" 
+                p_Z2 = f"{formatar_pace(ref_alvo + 45)} a {formatar_pace(ref_alvo + 65)}"
                 p_Z3 = f"{formatar_pace(ref_alvo + 25)} a {formatar_pace(ref_alvo + 45)}"
-                p_Z4 = f"{formatar_pace(ref_alvo + 5)} a {formatar_pace(ref_alvo + 20)}"
-                p_Z5 = f"{formatar_pace(ref_alvo - 10)} a {formatar_pace(ref_alvo + 5)}"
-                p_Z6 = f"{formatar_pace(ref_alvo - 25)} a {formatar_pace(ref_alvo - 10)}"
+                p_Z4 = f"{formatar_pace(ref_alvo + 5)} a {formatar_pace(ref_alvo + 25)}"
+                p_Z5 = f"{formatar_pace(ref_alvo - 15)} a {formatar_pace(ref_alvo + 5)}"
+                p_Z6 = f"{formatar_pace(ref_alvo - 35)} a {formatar_pace(ref_alvo - 15)}"
                 
                 dias_restantes = (data_prova - date.today()).days
                 semanas_totais = math.ceil(dias_restantes / 7)
@@ -197,10 +199,13 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                 st.success(f"Projeto VIP liberado para {nome_aluno}! Faltam {semanas_totais} semanas.")
                 
                 st.divider()
-                st.subheader("📅 Periodização Científica (Regra 80/20)")
+                st.subheader("📅 Periodização Científica")
                 
                 dias_ordenados = sorted(dias_selecionados, key=lambda x: dias_semana_ordem[x])
                 outros_dias = [d for d in dias_ordenados if d != dia_longo]
+                
+                # Distância longa ou curta para mudar a variabilidade dos treinos
+                is_long_dist = dist_nome in ["15 km", "21 km", "42 km"]
                 
                 ciclo_exibicao = min(semanas_totais, 20) 
                 dados_pdf = []
@@ -211,20 +216,45 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                     if semanas_faltando <= 1:
                         fase = "Polimento (Tapering)"
                         v_sem = round(volume_sem * (0.4 if semanas_faltando == 0 else 0.65))
-                        treino_forte = f"Limiar (Tempo Run): 3km a 5km no Pace Alvo Z4 ({p_Z4})"
+                        treino_forte = f"Ativação de Limiar: 3km Z4 ({p_Z4}) + 4x 200m Z6 ({p_Z6})"
                     elif sem <= (ciclo_exibicao * 0.35):
                         fase = "Base Aeróbica"
                         v_sem = round(volume_sem * (1 + (sem * 0.05))) 
-                        treino_forte = f"Fartlek: 1km Forte (Z4) / 1km Leve (Z2)"
+                        # Variabilidade na Base
+                        opcoes_base = [
+                            f"Fartlek: 1km Forte (Z4) / 1km Leve (Z2)",
+                            f"Treino de Rampa: 10x 100m subida forte c/ descida leve",
+                            f"Fartlek Curto: 2' Moderado (Z3) / 1' Leve (Z1)"
+                        ]
+                        treino_forte = opcoes_base[sem % len(opcoes_base)]
                     else:
                         fase = "Fase Específica"
                         v_sem = round(volume_sem * 1.25) 
-                        if sem % 2 == 0:
-                            treino_forte = f"Tiros Curtos: 8x 400m (Pace Z5: {p_Z5}) c/ 1' rec"
+                        # Variabilidade na Fase Específica (Depende da Distância)
+                        if not is_long_dist:
+                            opcoes_espec = [
+                                f"Tiros Curtos: 12x 200m (Pace: {p_Z6}) c/ 45\" rec",
+                                f"Tiros Médios: 8x 400m (Pace: {p_Z5}) c/ 1' rec",
+                                f"Tiros Mistos: 4x 800m ({p_Z5}) + 4x 200m ({p_Z6}) c/ 1'30\" rec",
+                                f"Potência VO2: 10x 300m ({p_Z6}) c/ 1' rec"
+                            ]
                         else:
-                            treino_forte = f"Tiros Médios: 6x 800m (Pace Z5: {p_Z5}) c/ 2' rec"
-                        if semanas_faltando == 3:
-                            treino_forte = f"Tiros Longos: 4x 1000m (Pace Z4/Z5: {p_Z4}) c/ 3' rec"
+                            opcoes_espec = [
+                                f"Tiros Longos: 5x 1000m (Pace: {p_Z5}) c/ 2' rec",
+                                f"Limiar Fracionado: 3x 2000m (Pace: {p_Z4}) c/ 3' rec",
+                                f"Tempo Run: 6km a 8km contínuos em Limiar ({p_Z4})",
+                                f"Tiros Médios: 8x 800m (Pace: {p_Z5}) c/ 1'30\" rec"
+                            ]
+                        treino_forte = opcoes_espec[sem % len(opcoes_espec)]
+                    
+                    # LOGICA DE AUMENTAR DIAS SE O VOLUME EXPLODIR
+                    dias_usados_na_semana = min(dias_maximos, len(dias_selecionados) + (1 if v_sem > volume_sem * 1.3 and len(dias_selecionados) < dias_maximos else 0))
+                    # Adiciona um dia genérico extra se o algoritmo pedir mais dias que os selecionados
+                    dias_finais_semana = list(dias_ordenados)
+                    if dias_usados_na_semana > len(dias_finais_semana):
+                        dias_finais_semana.append("Dia Extra")
+                    
+                    outros_dias_calc = [d for d in dias_finais_semana if d != dia_longo]
                     
                     tabela = []
                     vol_longo = max(4, round(v_sem * 0.35))
@@ -233,12 +263,12 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                     aq_long = calc_aq_dq(vol_longo)
                     if fase == "Fase Específica" and vol_longo >= 14:
                         bloco = math.floor(vol_longo * 0.6)
-                        estr_longo = f"Longo c/ Estímulo: {aq_long}km Aq (Z1) + {bloco}km Bloco Limiar ({p_Z4}) + {vol_longo-aq_long-bloco}km Desaq (Z1)"
+                        estr_longo = f"Longo c/ Estímulo Específico: {aq_long}km Aq (Z1) + {bloco}km Bloco Limiar ({p_Z4}) + {vol_longo-aq_long-bloco}km Desaq (Z1)"
                     else:
                         estr_longo = f"Treino Longo de Endurance: Rodagem Contínua Leve ({p_Z2})"
 
-                    if len(outros_dias) > 0:
-                        dia_forte = outros_dias[0] if len(outros_dias) == 1 else outros_dias[len(outros_dias)//2]
+                    if len(outros_dias_calc) > 0:
+                        dia_forte = outros_dias_calc[0] if len(outros_dias_calc) == 1 else outros_dias_calc[len(outros_dias_calc)//2]
                     else:
                         dia_forte = None
 
@@ -246,17 +276,18 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                     vol_leve_total = vol_restante - vol_forte
                     aq_f = calc_aq_dq(vol_forte)
 
-                    for dia in dias_ordenados:
+                    for dia in dias_finais_semana:
                         if dia == dia_longo:
                             tabela.append({"Dia": dia, "Treino": f"{vol_longo}km", "Estrutura": estr_longo})
                         elif dia == dia_forte:
                             tabela.append({"Dia": dia, "Treino": f"{vol_forte}km", "Estrutura": f"{aq_f}km Aq (Z1) + {treino_forte} + {aq_f}km Desaq (Z1)"})
                         else:
-                            dias_leves_count = max(1, len(outros_dias) - 1)
+                            dias_leves_count = max(1, len(outros_dias_calc) - 1)
                             vol_leve_dia = max(2, round(vol_leve_total / dias_leves_count))
                             tabela.append({"Dia": dia, "Treino": f"{vol_leve_dia}km", "Estrutura": f"Treino Leve: Rodagem Contínua ({p_Z2})"})
                     
-                    tabela = sorted(tabela, key=lambda x: dias_semana_ordem[x["Dia"]])
+                    # Tenta ordenar se possível, Dia Extra fica pro final
+                    tabela = sorted(tabela, key=lambda x: dias_semana_ordem.get(x["Dia"], 99))
                     dados_pdf.append({"semana": sem, "fase": fase, "volume": v_sem, "treinos": tabela})
                     
                     with st.expander(f"Semana {sem} - {fase} | Volume: {v_sem} km"):
@@ -266,12 +297,12 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                 # GERAÇÃO DO PDF - IDENTIDADE VISUAL RAUL ROMÃO
                 # ==========================================
                 st.markdown("<hr style='border-top: 1px dashed #333; margin: 30px 0px;'>", unsafe_allow_html=True)
-                st.subheader("📥 Download da Planilha Oficial")
+                st.subheader("📥 Download da Planilha PDF")
                 
                 pdf = FPDF()
                 pdf.add_page()
                 
-                # FAIXA PRETA E LOGO
+                # FAIXA PRETA NO TOPO PARA DESTACAR A LOGO CLARA
                 pdf.set_fill_color(13, 13, 13)
                 pdf.rect(0, 0, 210, 45, 'F')
                 
@@ -281,13 +312,13 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                 except:
                     pdf.set_font("Arial", 'B', 24)
                     pdf.set_text_color(0, 174, 239)
-                    pdf.cell(190, 15, "RAUL ROMAO - ASSESSORIA ESPORTIVA", ln=True, align='C')
+                    pdf.cell(0, 15, "RAUL ROMAO - ASSESSORIA ESPORTIVA", ln=True, align='C')
                     pdf.ln(10)
                 
-                # CAIXA DE DADOS DO ATLETA (Destacada antes das zonas)
+                # DADOS DO ATLETA (DESTAQUE ANTES DAS ZONAS)
                 pdf.set_font("Arial", 'B', 12)
                 pdf.set_text_color(0, 174, 239)
-                pdf.cell(190, 8, "DADOS DO ATLETA E PREPARACAO:", ln=True, align='L')
+                pdf.cell(0, 8, "DADOS DO ATLETA E PREPARACAO:", ln=True, align='L')
                 
                 pdf.set_font("Arial", 'B', 10)
                 pdf.set_text_color(40, 40, 40)
@@ -296,13 +327,13 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                 info_atleta += f" Prova Alvo: {dist_nome}  |  Data: {data_prova.strftime('%d/%m/%Y')} ({semanas_totais} semanas)\n"
                 info_atleta += f" Tempo Atual: {tempo_atual}  >>>  Tempo Alvo: {tempo_alvo}"
                 
-                pdf.multi_cell(190, 7, info_atleta, border=1, align='L')
+                pdf.multi_cell(0, 7, info_atleta, border=1, align='L')
                 pdf.ln(5)
                 
                 # ZONAS DE TREINAMENTO COLORIDAS
                 pdf.set_font("Arial", 'B', 11)
                 pdf.set_text_color(0, 0, 0)
-                pdf.cell(190, 8, "ZONAS DE TREINAMENTO (RITMOS ALVO):", ln=True, align='L')
+                pdf.cell(0, 8, "ZONAS DE TREINAMENTO (RITMOS ALVO):", ln=True, align='L')
                 
                 pdf.set_font("Arial", 'B', 9)
                 pdf.set_fill_color(220, 245, 225); pdf.set_text_color(20, 100, 30)
@@ -323,28 +354,29 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                 
                 pdf.ln(8)
                 
-                # LISTAGEM DOS TREINOS (Blocos estruturados, corrigindo o erro da direita)
+                # LISTAGEM DOS TREINOS (RESOLVIDO O ALINHAMENTO ESQUERDO 100%)
                 for sem_info in dados_pdf:
                     pdf.set_font("Arial", 'B', 11)
                     pdf.set_fill_color(50, 50, 50)
                     pdf.set_text_color(255, 255, 255)
-                    pdf.cell(190, 8, f" SEMANA {sem_info['semana']} - {sem_info['fase']} | Volume da Semana: {sem_info['volume']}km", ln=True, fill=True, align='L')
+                    pdf.cell(0, 8, f" SEMANA {sem_info['semana']} - {sem_info['fase']} | Volume da Semana: {sem_info['volume']}km", ln=True, fill=True, align='L')
                     
                     pdf.set_text_color(0, 0, 0)
                     for tr in sem_info['treinos']:
+                        # Usando width=0 para pegar a folha inteira e evitar cortes e esmagamento
                         pdf.set_font("Arial", 'B', 10)
                         pdf.set_fill_color(245, 245, 245)
-                        pdf.cell(190, 7, f" {tr['Dia']} | Vol: {tr['Treino']}", ln=True, fill=True, align='L', border='LTR')
+                        pdf.cell(0, 7, f" {tr['Dia']} | Vol: {tr['Treino']}", ln=True, fill=True, align='L', border='LTR')
                         
                         pdf.set_font("Arial", '', 10)
                         texto_limpo = limpa_texto(tr['Estrutura']).replace('"', " seg")
-                        pdf.multi_cell(190, 7, f" {texto_limpo}", align='L', border='LBR')
+                        pdf.multi_cell(0, 7, f" {texto_limpo}", align='L', border='LBR')
                     pdf.ln(4)
                 
                 pdf.ln(2)
                 pdf.set_font("Arial", 'B', 8)
                 pdf.set_text_color(200, 30, 30)
-                pdf.multi_cell(190, 5, "AVISO DE RISCO: A corrida de performance exige LASTRO FISIOLOGICO. Aumentos bruscos de carga e intensidade elevam drasticamente o risco de lesoes articulares e tendineas. O acompanhamento de uma equipe multidisciplinar (Profissional de Educacao Fisica e Fisioterapeuta) e fundamental para absorver essa planilha com seguranca.")
+                pdf.multi_cell(0, 5, "AVISO DE RISCO: A corrida de performance exige LASTRO FISIOLOGICO. Aumentos bruscos de carga e intensidade elevam drasticamente o risco de lesoes articulares e tendineas. O acompanhamento de uma equipe multidisciplinar (Profissional de Educacao Fisica e Fisioterapeuta) e fundamental para absorver essa planilha com seguranca.")
                 
                 pdf_bytes = bytes(pdf.output())
                 
