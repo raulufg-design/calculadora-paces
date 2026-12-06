@@ -5,7 +5,7 @@ import math
 
 st.set_page_config(page_title="Evolution Run - Periodização", page_icon="🏃", layout="centered")
 
-# CSS Minimalista e Separação Visual dos Botões
+# CSS Avançado e Botões Destacados
 st.markdown("""
     <style>
     #MainMenu {visibility: hidden;}
@@ -22,20 +22,25 @@ st.markdown("""
         text-align: center; color: #888; font-family: 'Montserrat', sans-serif;
         font-size: 0.9rem; margin-bottom: 20px; letter-spacing: 1px;
     }
-    /* Botão Grátis */
-    .btn-gratis > button {
-        background-color: #1a1a1a; color: #00AEEF; font-weight: 700; border: 1px solid #00AEEF;
-        height: 55px; border-radius: 8px; font-size: 15px; transition: 0.3s; width: 100%;
-    }
-    .btn-gratis > button:hover { background-color: #00AEEF; color: #fff; }
     
-    /* Botão VIP (Premium) */
-    .btn-vip > button {
-        background: linear-gradient(135deg, #00AEEF 0%, #006b8f 100%);
-        color: white; font-weight: 700; border: none; height: 60px;
-        border-radius: 8px; font-size: 16px; transition: 0.3s; width: 100%; margin-top: 10px;
+    /* Botão Grátis (Azul Destacado) */
+    .btn-gratis > button {
+        background-color: #00AEEF !important; color: white !important; font-weight: 900 !important; 
+        border: none !important; height: 60px !important; border-radius: 8px !important; 
+        font-size: 16px !important; transition: 0.3s !important; width: 100% !important;
+        box-shadow: 0 4px 10px rgba(0, 174, 239, 0.4) !important;
     }
-    .btn-vip > button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,174,239,0.4); }
+    .btn-gratis > button:hover { background-color: #008CBE !important; transform: translateY(-2px); }
+    
+    /* Botão VIP (Dourado Premium) */
+    .btn-vip > button {
+        background: linear-gradient(135deg, #FFD700 0%, #DAA520 100%) !important;
+        color: #000000 !important; font-weight: 900 !important; border: none !important; 
+        height: 60px !important; border-radius: 8px !important; font-size: 16px !important; 
+        transition: 0.3s !important; width: 100% !important; margin-top: 10px !important;
+        box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3) !important;
+    }
+    .btn-vip > button:hover { transform: translateY(-2px); }
     
     .link-comprar {
         font-size: 0.85rem; color: #00AEEF; text-decoration: none; display: block;
@@ -44,9 +49,15 @@ st.markdown("""
     .disclaimer-planilha {
         background-color: rgba(255, 170, 0, 0.1); border-left: 4px solid #FFAA00;
         padding: 15px; border-radius: 5px; margin-top: 20px; font-size: 0.85rem;
-        color: #ffd480; line-height: 1.4;
+        color: #ffd480; line-height: 1.5;
     }
     [data-testid="stDataFrame"] { width: 100%; }
+    
+    /* Expander Customizado */
+    .streamlit-expanderHeader {
+        font-weight: bold !important;
+        color: #00AEEF !important;
+    }
     </style>
 """, unsafe_allow_html=True)
 
@@ -84,7 +95,7 @@ distancias = {"3 km": 3, "5 km": 5, "10 km": 10, "21 km": 21.097, "42 km": 42.19
 # ==========================================
 # SEÇÃO 1: ÁREA GRATUITA (ISCA)
 # ==========================================
-st.markdown("### 1️⃣ Descubra suas Zonas Atuais")
+st.markdown("### 1️⃣ Zonas Atuais (Sua Base Hoje)")
 dist_nome = st.selectbox("Qual foi a distância do seu último teste ou prova?", list(distancias.keys()), key="dist_gratis")
 tempo_atual = st.text_input("Tempo Realizado (Ex: 5000 para 50:00)", placeholder="Ex: 5000", key="tempo_gratis")
 
@@ -116,11 +127,11 @@ if btn_gratis:
 
 
 # ==========================================
-# SEÇÃO 2: ÁREA VIP (PERIODIZAÇÃO E PLANILHA)
+# SEÇÃO 2: ÁREA VIP (OBJETIVO ESPECÍFICO)
 # ==========================================
 st.markdown("---")
-st.markdown("### 🚀 2️⃣ Planejamento VIP (Recorde Pessoal)")
-st.write("Insira seus dados completos, a data da sua prova e seu código para gerar a periodização exata.")
+st.markdown("### 🚀 2️⃣ Planejamento para Objetivo Específico (Prova Alvo)")
+st.write("Gere a sua periodização completa: do macrociclo ao detalhamento dos treinos diários.")
 
 col1, col2 = st.columns(2)
 with col1:
@@ -131,7 +142,7 @@ with col2:
     data_prova = st.date_input("Data da Prova Alvo", min_value=date.today() + timedelta(days=7))
     dias_treino = st.selectbox("Dias de treino na semana", [3, 4, 5, 6])
     
-wpp_venda = "https://api.whatsapp.com/send?phone=5562981045600&text=Oi%20Raul!%20Como%20faço%20para%20comprar%20um%20Código%20VIP%20e%20liberar%20meu%20planejamento%20de%20prova?"
+wpp_venda = "https://api.whatsapp.com/send?phone=5562981045600&text=Oi%20Raul!%20Como%20faço%20para%20comprar%20um%20Código%20VIP%20e%20liberar%20meu%20planejamento%20para%20a%20prova%20alvo?"
 st.markdown(f"<a href='{wpp_venda}' target='_blank' class='link-comprar'>Não tem um código? Clique aqui para comprar.</a>", unsafe_allow_html=True)
 
 st.markdown("<div class='btn-vip'>", unsafe_allow_html=True)
@@ -145,109 +156,126 @@ if btn_vip:
                 min_alvo = converter_para_minutos(tempo_alvo)
                 pace_alvo_sec = (min_alvo / distancias[dist_nome]) * 60
                 fator = {3: 1.06, 5: 1.0, 10: 0.93, 21.097: 0.88, 42.195: 0.84}[distancias[dist_nome]]
-                ref_alvo_sec = pace_alvo_sec * fator
+                ref_alvo = pace_alvo_sec * fator
                 
-                # CÁLCULO DE SEMANAS ATÉ A PROVA
+                # ZONAS ALVO (Strings Formatadas)
+                p_Z1 = f"{formatar_pace(ref_alvo + 75)} a {formatar_pace(ref_alvo + 105)}"
+                p_Z2 = f"{formatar_pace(ref_alvo + 45)} a {formatar_pace(ref_alvo + 75)}"
+                p_Z3 = f"{formatar_pace(ref_alvo + 25)} a {formatar_pace(ref_alvo + 45)}"
+                p_Z4 = f"{formatar_pace(ref_alvo + 5)} a {formatar_pace(ref_alvo + 20)}"
+                p_Z5 = f"{formatar_pace(ref_alvo - 10)} a {formatar_pace(ref_alvo + 5)}"
+                
+                pace_tiro = ref_alvo - 10
+                p_T400 = formatar_pace((pace_tiro / 1000) * 400)
+                p_T1000 = formatar_pace(pace_tiro)
+                
                 dias_restantes = (data_prova - date.today()).days
                 semanas_totais = math.ceil(dias_restantes / 7)
                 
                 st.success(f"Código validado! Faltam {semanas_totais} semanas para a sua prova.")
-                st.divider()
                 
-                # 1. PACES DO RECORDE
-                st.subheader(f"🎯 Ritmos para o Novo Recorde")
-                v1, v2, v3 = st.columns(3)
-                v1.metric("Pace Alvo (Prova)", formatar_pace(pace_alvo_sec))
-                v2.metric("Z4 Alvo (Limiar)", f"{formatar_pace(ref_alvo_sec + 5)} a {formatar_pace(ref_alvo_sec + 20)}")
-                v3.metric("Tiros 1000m (Z5)", formatar_pace(ref_alvo_sec - 10))
-                
-                # 2. MACROCICLO (PERIODIZAÇÃO ATÉ A PROVA)
+                # 1. PACES DO OBJETIVO ESPECÍFICO (COMPLETO)
                 st.divider()
-                st.subheader("📅 Macrociclo: Evolução até a Prova")
-                if semanas_totais < 3:
-                    st.warning("A prova está muito próxima! Foco apenas em Polimento e descanso ativo.")
-                else:
-                    macrociclo = []
-                    # Limita a 16 semanas para não gerar uma tabela infinita
-                    ciclo_exibicao = min(semanas_totais, 16) 
+                st.subheader(f"🎯 Zonas de Treinamento (Focadas no Tempo Alvo)")
+                z1, z2, z3 = st.columns(3)
+                z1.metric("Z1 Alvo (Leve)", p_Z1)
+                z2.metric("Z2 Alvo (Endurance)", p_Z2)
+                z3.metric("Z3 Alvo (Tempo Run)", p_Z3)
+                
+                z4, z5, z6 = st.columns(3)
+                z4.metric("Z4 Alvo (Limiar)", p_Z4)
+                z5.metric("Z5 Alvo (VO2 Máx)", p_Z5)
+                z6.metric("Pace Alvo (Prova)", formatar_pace(pace_alvo_sec))
+                
+                st.write("**Ritmos de Pista Estimados (Base Z5):**")
+                t1, t2, t3 = st.columns(3)
+                t1.metric("Tiros 400m", p_T400)
+                t2.metric("Tiros 800m", formatar_pace((pace_tiro / 1000) * 800))
+                t3.metric("Tiros 1000m", p_T1000)
+                
+                # 2. MACROCICLO E MICROCICLO DIÁRIO
+                st.divider()
+                st.subheader("📅 Periodização Detalhada (Semana a Semana)")
+                st.write("Clique nas semanas abaixo para ver a distribuição exata dos seus treinos.")
+                
+                ciclo_exibicao = min(semanas_totais, 20) 
+                
+                for sem in range(1, ciclo_exibicao + 1):
+                    semanas_faltando = ciclo_exibicao - sem
                     
-                    for sem in range(1, ciclo_exibicao + 1):
-                        semanas_faltando = ciclo_exibicao - sem
+                    # Definição do Volume da Semana (Matemática da Periodização)
+                    if semanas_faltando <= 1:
+                        fase = "Polimento / Tapering (Prova!)"
+                        v_sem = round(volume_sem * (0.4 if semanas_faltando == 0 else 0.65))
+                    elif sem <= (ciclo_exibicao * 0.4):
+                        fase = "Base Aeróbica (Construção)"
+                        v_sem = round(volume_sem * (1 + (sem * 0.05))) 
+                    else:
+                        fase = "Fase Específica (Choque)"
+                        v_sem = round(volume_sem * 1.25) 
                         
-                        if semanas_faltando <= 1:
-                            fase = "Polimento (Tapering)"
-                            vol_calculado = round(volume_sem * (0.5 if semanas_faltando == 0 else 0.75))
-                            foco = "Redução de volume, manter intensidade leve e descanso pré-prova."
-                        elif sem <= (ciclo_exibicao * 0.4):
-                            fase = "Base Aeróbica"
-                            # Aumenta até 20% do volume original
-                            vol_calculado = round(volume_sem * (1 + (sem * 0.05))) 
-                            foco = "Z1 e Z2. Construção de volume e fortalecimento."
-                        else:
-                            fase = "Fase Específica"
-                            vol_calculado = round(volume_sem * 1.2) # Pico de volume mantido
-                            foco = "Treinos de Limiar (Z4) e Tiros no Pace de Prova."
+                    with st.expander(f"Semana {sem} - {fase} | Volume: {v_sem} km"):
+                        # Matemática de Distribuição Diária
+                        if dias_treino == 3:
+                            v_dia1 = max(3, round(v_sem * 0.25))
+                            v_dia2 = max(4, round(v_sem * 0.35))
+                            v_dia3 = max(5, v_sem - v_dia1 - v_dia2)
                             
-                        macrociclo.append({
-                            "Semana": f"Semana {sem}",
-                            "Fase": fase,
-                            "Volume Alvo": f"{vol_calculado} km",
-                            "Foco Fisiológico": foco
-                        })
-                    
-                    df_macro = pd.DataFrame(macrociclo)
-                    st.dataframe(df_macro, hide_index=True)
+                            aq_dq = 1.5 if v_sem < 30 else 2
+                            
+                            tabela = [
+                                {"Dia": "Treino 1 (Tranquilo)", "Total": f"{v_dia1}km", "Estrutura": f"{aq_dq}km Aq (Z1) + {max(1, v_dia1-(aq_dq*2))}km Principal (Z2) + {aq_dq}km Desaq (Z1)"},
+                                {"Dia": "Treino 2 (Forte)", "Total": f"{v_dia2}km", "Estrutura": f"{aq_dq}km Aq (Z1) + {max(1, v_dia2-(aq_dq*2))}km Principal (Z4/Tiros) + {aq_dq}km Desaq (Z1)"},
+                                {"Dia": "Treino 3 (Longo)", "Total": f"{v_dia3}km", "Estrutura": f"{aq_dq}km Aq (Z1) + {max(2, v_dia3-(aq_dq*2))}km Principal (Z2) + {aq_dq}km Desaq (Z1)"}
+                            ]
+                        elif dias_treino == 4:
+                            v_dia1 = max(3, round(v_sem * 0.20))
+                            v_dia2 = max(4, round(v_sem * 0.30))
+                            v_dia3 = max(3, round(v_sem * 0.15))
+                            v_dia4 = max(5, v_sem - v_dia1 - v_dia2 - v_dia3)
+                            
+                            aq_dq = 1.5 if v_sem < 40 else 2
+                            
+                            tabela = [
+                                {"Dia": "Treino 1 (Tranquilo)", "Total": f"{v_dia1}km", "Estrutura": f"{aq_dq}km Aq (Z1) + Principal (Z2) + {aq_dq}km Desaq (Z1)"},
+                                {"Dia": "Treino 2 (Forte)", "Total": f"{v_dia2}km", "Estrutura": f"{aq_dq}km Aq (Z1) + Principal (Z4/Tiros) + {aq_dq}km Desaq (Z1)"},
+                                {"Dia": "Treino 3 (Pré-Longo)", "Total": f"{v_dia3}km", "Estrutura": f"1km Aq (Z1) + Principal (Z1) + 1km Desaq (Z1)"},
+                                {"Dia": "Treino 4 (Longo)", "Total": f"{v_dia4}km", "Estrutura": f"{aq_dq}km Aq (Z1) + Principal (Z2/Z3) + {aq_dq}km Desaq (Z1)"}
+                            ]
+                        else: # 5 ou 6 dias
+                            v_dia1 = max(3, round(v_sem * 0.15))
+                            v_dia2 = max(4, round(v_sem * 0.25))
+                            v_dia3 = max(3, round(v_sem * 0.15))
+                            v_dia4 = max(3, round(v_sem * 0.15))
+                            v_dia5 = max(5, v_sem - v_dia1 - v_dia2 - v_dia3 - v_dia4)
+                            aq_dq = 2
+                            
+                            tabela = [
+                                {"Dia": "Treino 1 (Regenerativo)", "Total": f"{v_dia1}km", "Estrutura": f"Soltura total contínua em Z1"},
+                                {"Dia": "Treino 2 (Forte)", "Total": f"{v_dia2}km", "Estrutura": f"{aq_dq}km Aq (Z1) + Principal (Tiros Z5) + {aq_dq}km Desaq (Z1)"},
+                                {"Dia": "Treino 3 (Tranquilo)", "Total": f"{v_dia3}km", "Estrutura": f"1km Aq (Z1) + Principal (Z2) + 1km Desaq (Z1)"},
+                                {"Dia": "Treino 4 (Pré-Longo)", "Total": f"{v_dia4}km", "Estrutura": f"1km Aq (Z1) + Principal (Z1/Z2) + 1km Desaq (Z1)"},
+                                {"Dia": "Treino 5 (Longo)", "Total": f"{v_dia5}km", "Estrutura": f"{aq_dq}km Aq (Z1) + Principal (Z2 Longo) + {aq_dq}km Desaq (Z1)"}
+                            ]
+                        
+                        df_semana = pd.DataFrame(tabela)
+                        st.dataframe(df_semana, hide_index=True)
+                        st.caption(f"**Paces Referência:** Aq/Desaq ({p_Z1}) | Principal Forte ({p_Z4} ou {p_T1000}) | Longo ({p_Z2})")
 
-                # 3. MICROCICLO (DIVISÃO SEMANAL)
-                st.divider()
-                st.subheader(f"🗓️ Microciclo Estático (Exemplo de Distribuição)")
-                
-                vol_longo = round(volume_sem * 0.35)
-                vol_tiros = round(volume_sem * 0.15)
-                vol_limiar = round(volume_sem * 0.20)
-                vol_leve = volume_sem - (vol_longo + vol_tiros + vol_limiar)
-                
-                planilha = []
-                if dias_treino == 3:
-                    planilha = [
-                        {"Dia": "Dia 1", "Treino": "Tiros (Z5)", "Metragem": f"{vol_tiros} km", "Instruções": f"Tiros no Pace Alvo + Aquecimento Z1"},
-                        {"Dia": "Dia 2", "Treino": "Limiar (Z4)", "Metragem": f"{vol_limiar + round(vol_leve*0.5)} km", "Instruções": "Rodagem firme"},
-                        {"Dia": "Dia 3", "Treino": "Longo (Z2)", "Metragem": f"{vol_longo + round(vol_leve*0.5)} km", "Instruções": "Endurance puro"}
-                    ]
-                elif dias_treino == 4:
-                    planilha = [
-                        {"Dia": "Dia 1", "Treino": "Tiros (Z5)", "Metragem": f"{vol_tiros} km", "Instruções": f"Aquecimento + Tiros de pista"},
-                        {"Dia": "Dia 2", "Treino": "Limiar (Z4)", "Metragem": f"{vol_limiar} km", "Instruções": "Treino contínuo desconfortável"},
-                        {"Dia": "Dia 3", "Treino": "Rodagem (Z1)", "Metragem": f"{round(vol_leve)} km", "Instruções": "Recuperação leve"},
-                        {"Dia": "Dia 4", "Treino": "Longo (Z2)", "Metragem": f"{vol_longo} km", "Instruções": "Treino chave em Z2"}
-                    ]
-                elif dias_treino >= 5:
-                    planilha = [
-                        {"Dia": "Dia 1", "Treino": "Rodagem (Z1)", "Metragem": f"{round(vol_leve * 0.4)} km", "Instruções": "Soltura regenerativa"},
-                        {"Dia": "Dia 2", "Treino": "Tiros (Z5)", "Metragem": f"{vol_tiros} km", "Instruções": "Velocidade e VO2"},
-                        {"Dia": "Dia 3", "Treino": "Limiar (Z4)", "Metragem": f"{vol_limiar} km", "Instruções": "Sustentação de pace"},
-                        {"Dia": "Dia 4", "Treino": "Rodagem (Z2)", "Metragem": f"{round(vol_leve * 0.6)} km", "Instruções": "Endurance moderado"},
-                        {"Dia": "Dia 5", "Treino": "Longo (Z2)", "Metragem": f"{round(volume_sem * 0.30)} km", "Instruções": "Volume principal"}
-                    ]
-                    if dias_treino == 6:
-                        planilha.insert(3, {"Dia": "Extra", "Treino": "Regenerativo", "Metragem": "5 km", "Instruções": "Limpeza de lactato (Z1)"})
-
-                df_micro = pd.DataFrame(planilha)
-                st.dataframe(df_micro, hide_index=True)
-                
-                # AVISO FINAL (DISCLAIMER)
+                # 3. AVISO FINAL (O PODER DA ASSESSORIA)
                 st.markdown("""
                 <div class="disclaimer-planilha">
-                    <strong>⚠️ AVISO PROFISSIONAL:</strong> Esta periodização foi gerada por um algoritmo matemático estático. <br><br>
-                    <strong>A corrida segura não é exata.</strong> Se você ficar doente, perder treinos ou sentir dores, o algoritmo não sabe adaptar a sua carga. Para evoluir com segurança e ajustes humanizados semanais, <strong>contrate a assessoria de um Profissional de Educação Física.</strong>
+                    <strong>⚠️ ATENÇÃO: AUTO-REGULAÇÃO E RISCOS</strong><br>
+                    Esta periodização foi desenhada por um algoritmo matemático estático. A planilha não sabe se você dormiu mal, se teve um dia estressante no trabalho, se gripou ou se sentiu uma dor na canela na quinta-feira.<br><br>
+                    <strong>A corrida exige ajustes vivos.</strong> Treinar de forma engessada sem respeitar o feedback do próprio corpo pode levar ao overtraining e lesões. Para um ajuste humanizado, análise de fadiga e segurança na busca do seu Recorde Pessoal, <strong>o acompanhamento de um Profissional de Educação Física é indispensável.</strong>
                 </div>
                 """, unsafe_allow_html=True)
                 
-                st.markdown(f"[💬 Iniciar Acompanhamento com a Evolution Run](https://api.whatsapp.com/send?phone=5562981045600&text=Oi%20Raul!%20Gerei%20minha%20periodização%20aqui%20na%20calculadora%20VIP.%20Gostaria%20de%20dar%20o%20próximo%20passo%20e%20fazer%20o%20acompanhamento%20individual%20com%20a%20assessoria.)")
+                st.markdown(f"[💬 Fazer Assessoria Online com a Evolution Run](https://api.whatsapp.com/send?phone=5562981045600&text=Oi%20Raul!%20Gerei%20minha%20periodização%20na%20calculadora%20VIP.%20Gostaria%20de%20dar%20o%20próximo%20passo%20e%20treinar%20sob%20o%20olhar%20de%20vocês%20no%20Sisrun.)")
                 
             except ValueError:
                 st.error("Erro nos números. Certifique-se de preencher o tempo inicial e o tempo alvo.")
         else:
-            st.error("🔒 Código VIP incorreto ou inválido. Tente novamente ou adquira um passe.")
+            st.error("🔒 Código VIP incorreto ou inválido. Tente novamente ou adquira um código.")
     else:
-        st.warning("⚠️ Por favor, preencha a Distância, seu Tempo Atual e seu Tempo Alvo para o VIP funcionar.")
+        st.warning("⚠️ Preencha a Distância, seu Tempo Atual e seu Tempo Alvo para o cálculo VIP funcionar.")
