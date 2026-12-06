@@ -306,4 +306,114 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                             qtd_dias_leves = len(outros_dias_calc) - (1 if dia_forte else 0) - (1 if dia_qualidade_2 else 0)
                             vol_disponivel_leve = v_sem - vol_longo - vol_forte - vol_qual_2
                             
-                            vol_leve_
+                            vol_leve_dia = max(2, round(vol_disponivel_leve / max(1, qtd_dias_leves)))
+                            tabela.append({"Dia": dia, "Treino": f"{vol_leve_dia}km", "Estrutura": f"Treino Leve: Rodagem Contínua ({p_Z2})"})
+                    
+                    tabela = sorted(tabela, key=lambda x: dias_semana_ordem.get(x["Dia"], 99))
+                    dados_pdf.append({"semana": sem, "fase": fase, "volume": v_sem, "treinos": tabela})
+                    
+                    with st.expander(f"Semana {sem} - {fase} | Volume: {v_sem} km"):
+                        st.dataframe(pd.DataFrame(tabela), hide_index=True)
+
+                # ==========================================
+                # GERAÇÃO DO PDF - IDENTIDADE VISUAL RAUL ROMÃO
+                # ==========================================
+                st.markdown("<hr style='border-top: 1px dashed #333; margin: 30px 0px;'>", unsafe_allow_html=True)
+                st.subheader("📥 Download da Planilha Oficial")
+                
+                pdf = FPDF()
+                pdf.add_page()
+                
+                # FAIXA PRETA E LOGO
+                pdf.set_fill_color(13, 13, 13)
+                pdf.rect(0, 0, 210, 45, 'F')
+                
+                try:
+                    pdf.image("RAUL ROMÃO PNG 2.png", x=35, y=5, w=140)
+                    pdf.ln(45)
+                except:
+                    pdf.set_font("Arial", 'B', 24)
+                    pdf.set_text_color(0, 174, 239)
+                    pdf.cell(0, 15, "RAUL ROMAO - ASSESSORIA ESPORTIVA", ln=True, align='C')
+                    pdf.ln(10)
+                
+                # DADOS DO ATLETA (CAIXA DESTAQUE)
+                pdf.set_font("Arial", 'B', 12)
+                pdf.set_text_color(0, 174, 239)
+                pdf.cell(0, 8, "DADOS DO ATLETA E PREPARACAO:", ln=True, align='L')
+                
+                pdf.set_font("Arial", 'B', 10)
+                pdf.set_text_color(40, 40, 40)
+                info_atleta = f" Atleta: {limpa_texto(nome_aluno)} | Nivel: {limpa_texto(experiencia.split(' ')[0])}\n"
+                info_atleta += f" Prova Alvo: {dist_nome}  |  Data: {data_prova.strftime('%d/%m/%Y')} ({semanas_totais} semanas)\n"
+                info_atleta += f" Tempo Atual: {tempo_atual}  >>>  Tempo Alvo: {tempo_alvo}"
+                pdf.multi_cell(0, 7, info_atleta, border=1, align='L')
+                pdf.ln(5)
+                
+                # ZONAS DE TREINAMENTO COLORIDAS (COM Z6)
+                pdf.set_font("Arial", 'B', 11)
+                pdf.set_text_color(0, 0, 0)
+                pdf.cell(0, 8, "ZONAS DE TREINAMENTO (RITMOS ALVO):", ln=True, align='L')
+                
+                pdf.set_font("Arial", 'B', 9)
+                
+                # Linha 1: Z1 e Z2
+                pdf.set_fill_color(220, 245, 225); pdf.set_text_color(20, 100, 30)
+                pdf.cell(45, 7, " Z1 (Regenerativo/Aq)", border=1, fill=True)
+                pdf.cell(50, 7, f" {p_Z1}", border=1, fill=True)
+                pdf.cell(45, 7, " Z2 (Endurance/Leve)", border=1, fill=True)
+                pdf.cell(50, 7, f" {p_Z2}", border=1, fill=True, ln=True)
+                
+                # Linha 2: Z3 e Z4
+                pdf.set_fill_color(255, 245, 200); pdf.set_text_color(150, 100, 0)
+                pdf.cell(45, 7, " Z3 (Tempo Run)", border=1, fill=True)
+                pdf.cell(50, 7, f" {p_Z3}", border=1, fill=True)
+                pdf.cell(45, 7, " Z4 (Limiar)", border=1, fill=True)
+                pdf.cell(50, 7, f" {p_Z4}", border=1, fill=True, ln=True)
+                
+                # Linha 3: Z5 e Z6
+                pdf.set_fill_color(250, 215, 215); pdf.set_text_color(150, 20, 20)
+                pdf.cell(45, 7, " Z5 (VO2 Máx)", border=1, fill=True)
+                pdf.cell(50, 7, f" {p_Z5}", border=1, fill=True)
+                pdf.cell(45, 7, " Z6 (Velocidade)", border=1, fill=True)
+                pdf.cell(50, 7, f" {p_Z6}", border=1, fill=True, ln=True)
+                
+                pdf.ln(8)
+                
+                # LISTAGEM DOS TREINOS
+                for sem_info in dados_pdf:
+                    pdf.set_font("Arial", 'B', 11)
+                    pdf.set_fill_color(50, 50, 50)
+                    pdf.set_text_color(255, 255, 255)
+                    pdf.cell(0, 8, f" SEMANA {sem_info['semana']} - {sem_info['fase']} | Volume da Semana: {sem_info['volume']}km", ln=True, fill=True, align='L')
+                    
+                    pdf.set_text_color(0, 0, 0)
+                    for tr in sem_info['treinos']:
+                        pdf.set_font("Arial", 'B', 10)
+                        pdf.set_fill_color(245, 245, 245)
+                        pdf.cell(0, 7, f" {tr['Dia']} | Vol: {tr['Treino']}", ln=True, fill=True, align='L', border='LTR')
+                        
+                        pdf.set_font("Arial", '', 10)
+                        texto_limpo = limpa_texto(tr['Estrutura']).replace('"', " seg")
+                        pdf.multi_cell(0, 7, f" {texto_limpo}", align='L', border='LBR')
+                    pdf.ln(4)
+                
+                pdf.ln(2)
+                pdf.set_font("Arial", 'B', 8)
+                pdf.set_text_color(200, 30, 30)
+                pdf.multi_cell(0, 5, "AVISO DE RISCO: A corrida exige LASTRO FISIOLOGICO. Aumentos bruscos de carga e intensidade elevam o risco de lesoes. O acompanhamento de uma equipe multidisciplinar e fundamental para absorver essa planilha com seguranca.")
+                
+                pdf_bytes = bytes(pdf.output())
+                
+                st.download_button(label="📄 BAIXAR PLANILHA PDF OFICIAL", data=pdf_bytes, file_name="RaulRomao_Assessoria.pdf", mime="application/pdf", type="secondary", use_container_width=True)
+                
+                st.markdown(f"<div class='disclaimer-planilha'>{texto_aviso_lesao}</div>", unsafe_allow_html=True)
+                
+                st.markdown(f"[💬 Iniciar Acompanhamento Humanizado na Evolution Run](https://api.whatsapp.com/send?phone=5562981045600&text=Oi%20Raul!%20Gerei%20minha%20periodização%20VIP.%20Gostaria%20de%20iniciar%20a%20assessoria%20com%20vocês%20para%20treinar%20com%20segurança.)")
+                
+            except ValueError:
+                st.error("Erro numérico. Verifique os tempos (Ex: 5000 para 50:00).")
+        else:
+            st.error("🔒 Código VIP incorreto. Tente novamente.")
+    else:
+        st.warning("⚠️ Preencha Nome Completo, Nível de Experiência e Tempos para o VIP funcionar.")
