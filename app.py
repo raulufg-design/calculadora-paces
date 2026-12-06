@@ -5,7 +5,7 @@ import math
 
 st.set_page_config(page_title="Evolution Run - Periodização", page_icon="🏃", layout="centered")
 
-# CSS Avançado e Botões Destacados
+# CSS Avançado invadindo a raiz dos botões do Streamlit
 st.markdown("""
     <style>
     #MainMenu {visibility: hidden;}
@@ -23,24 +23,41 @@ st.markdown("""
         font-size: 0.9rem; margin-bottom: 20px; letter-spacing: 1px;
     }
     
-    /* Botão Grátis (Azul Destacado) */
-    .btn-gratis > button {
-        background-color: #00AEEF !important; color: white !important; font-weight: 900 !important; 
-        border: none !important; height: 60px !important; border-radius: 8px !important; 
-        font-size: 16px !important; transition: 0.3s !important; width: 100% !important;
+    /* Forçando a cor FIXA do Botão Grátis (Tipo Primary) */
+    button[kind="primary"] {
+        background-color: #00AEEF !important; 
+        color: white !important; 
+        font-weight: 900 !important; 
+        border: none !important; 
+        height: 60px !important; 
+        border-radius: 8px !important; 
+        font-size: 16px !important; 
+        transition: 0.3s !important; 
+        width: 100% !important;
         box-shadow: 0 4px 10px rgba(0, 174, 239, 0.4) !important;
     }
-    .btn-gratis > button:hover { background-color: #008CBE !important; transform: translateY(-2px); }
+    button[kind="primary"]:hover { 
+        background-color: #008CBE !important; 
+        transform: translateY(-2px); 
+    }
     
-    /* Botão VIP (Dourado Premium) */
-    .btn-vip > button {
+    /* Forçando a cor FIXA do Botão VIP (Tipo Secondary) */
+    button[kind="secondary"] {
         background: linear-gradient(135deg, #FFD700 0%, #DAA520 100%) !important;
-        color: #000000 !important; font-weight: 900 !important; border: none !important; 
-        height: 60px !important; border-radius: 8px !important; font-size: 16px !important; 
-        transition: 0.3s !important; width: 100% !important; margin-top: 10px !important;
+        color: #000000 !important; 
+        font-weight: 900 !important; 
+        border: none !important; 
+        height: 60px !important; 
+        border-radius: 8px !important; 
+        font-size: 16px !important; 
+        transition: 0.3s !important; 
+        width: 100% !important; 
+        margin-top: 10px !important;
         box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3) !important;
     }
-    .btn-vip > button:hover { transform: translateY(-2px); }
+    button[kind="secondary"]:hover { 
+        transform: translateY(-2px); 
+    }
     
     .link-comprar {
         font-size: 0.85rem; color: #00AEEF; text-decoration: none; display: block;
@@ -99,9 +116,8 @@ st.markdown("### 1️⃣ Zonas Atuais (Sua Base Hoje)")
 dist_nome = st.selectbox("Qual foi a distância do seu último teste ou prova?", list(distancias.keys()), key="dist_gratis")
 tempo_atual = st.text_input("Tempo Realizado (Ex: 5000 para 50:00)", placeholder="Ex: 5000", key="tempo_gratis")
 
-st.markdown("<div class='btn-gratis'>", unsafe_allow_html=True)
-btn_gratis = st.button("CALCULAR ZONAS DE TREINO (GRÁTIS)", use_container_width=True)
-st.markdown("</div>", unsafe_allow_html=True)
+# Botão Grátis (type="primary" chama o CSS Azul)
+btn_gratis = st.button("CALCULAR ZONAS DE TREINO (GRÁTIS)", type="primary", use_container_width=True)
 
 if btn_gratis:
     if tempo_atual:
@@ -145,9 +161,8 @@ with col2:
 wpp_venda = "https://api.whatsapp.com/send?phone=5562981045600&text=Oi%20Raul!%20Como%20faço%20para%20comprar%20um%20Código%20VIP%20e%20liberar%20meu%20planejamento%20para%20a%20prova%20alvo?"
 st.markdown(f"<a href='{wpp_venda}' target='_blank' class='link-comprar'>Não tem um código? Clique aqui para comprar.</a>", unsafe_allow_html=True)
 
-st.markdown("<div class='btn-vip'>", unsafe_allow_html=True)
-btn_vip = st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", use_container_width=True)
-st.markdown("</div>", unsafe_allow_html=True)
+# Botão VIP (type="secondary" chama o CSS Dourado)
+btn_vip = st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_container_width=True)
 
 if btn_vip:
     if tempo_atual and tempo_alvo:
@@ -203,7 +218,6 @@ if btn_vip:
                 for sem in range(1, ciclo_exibicao + 1):
                     semanas_faltando = ciclo_exibicao - sem
                     
-                    # Definição do Volume da Semana (Matemática da Periodização)
                     if semanas_faltando <= 1:
                         fase = "Polimento / Tapering (Prova!)"
                         v_sem = round(volume_sem * (0.4 if semanas_faltando == 0 else 0.65))
@@ -215,12 +229,10 @@ if btn_vip:
                         v_sem = round(volume_sem * 1.25) 
                         
                     with st.expander(f"Semana {sem} - {fase} | Volume: {v_sem} km"):
-                        # Matemática de Distribuição Diária
                         if dias_treino == 3:
                             v_dia1 = max(3, round(v_sem * 0.25))
                             v_dia2 = max(4, round(v_sem * 0.35))
                             v_dia3 = max(5, v_sem - v_dia1 - v_dia2)
-                            
                             aq_dq = 1.5 if v_sem < 30 else 2
                             
                             tabela = [
@@ -233,7 +245,6 @@ if btn_vip:
                             v_dia2 = max(4, round(v_sem * 0.30))
                             v_dia3 = max(3, round(v_sem * 0.15))
                             v_dia4 = max(5, v_sem - v_dia1 - v_dia2 - v_dia3)
-                            
                             aq_dq = 1.5 if v_sem < 40 else 2
                             
                             tabela = [
@@ -242,7 +253,7 @@ if btn_vip:
                                 {"Dia": "Treino 3 (Pré-Longo)", "Total": f"{v_dia3}km", "Estrutura": f"1km Aq (Z1) + Principal (Z1) + 1km Desaq (Z1)"},
                                 {"Dia": "Treino 4 (Longo)", "Total": f"{v_dia4}km", "Estrutura": f"{aq_dq}km Aq (Z1) + Principal (Z2/Z3) + {aq_dq}km Desaq (Z1)"}
                             ]
-                        else: # 5 ou 6 dias
+                        else:
                             v_dia1 = max(3, round(v_sem * 0.15))
                             v_dia2 = max(4, round(v_sem * 0.25))
                             v_dia3 = max(3, round(v_sem * 0.15))
@@ -276,6 +287,6 @@ if btn_vip:
             except ValueError:
                 st.error("Erro nos números. Certifique-se de preencher o tempo inicial e o tempo alvo.")
         else:
-            st.error("🔒 Código VIP incorreto ou inválido. Tente novamente ou adquira um código.")
+            st.error("🔒 Código VIP incorreto ou inválido. Tente novamente ou adquira um passe.")
     else:
         st.warning("⚠️ Preencha a Distância, seu Tempo Atual e seu Tempo Alvo para o cálculo VIP funcionar.")
