@@ -124,12 +124,134 @@ def semanas_polimento_por_distancia(dist_nome):
     else:
         return 4
 
+def escolher_estimulos_qualidade(sem, fase, dist_nome, experiencia, p_Z2, p_Z3, p_Z4, p_Z5, p_Z6):
+    """
+    Intercala estímulos com embasamento fisiológico (força/rampa, fartlek, tiros curtos/médios/longos
+    e limiar) evitando repetição mecânica e adaptando o peso conforme a distância e experiência.
+    """
+    is_curta_media = dist_nome in ["3 km", "5 km", "10 km"]
+    is_iniciante = "Iniciante" in experiencia
+
+    if "Polimento" in fase:
+        primario = {
+            "dist_parte": 3,
+            "desc_parte": f"Ativação de Ritmo: 2km Limiar ({p_Z4}) + 4x 200m Velocidade ({p_Z6}) c/ 1' rec"
+        }
+        secundario = {
+            "dist_parte": 2,
+            "desc_parte": f"Fartlek Leve de Reatividade: 4x (300m Z5 [{p_Z5}] / 300m Z2 [{p_Z2}])"
+        }
+        return primario, secundario
+
+    if "Base" in fase:
+        # Na base, prioriza fartlek, rampas e economia de movimento com controle de carga
+        ciclo_base = [
+            {
+                "dist_parte": 4,
+                "desc_parte": f"Fartlek Aeróbico: 4km alternando 1km Moderado ({p_Z3}) / 1km Leve ({p_Z2})"
+            },
+            {
+                "dist_parte": 2,
+                "desc_parte": f"Rampa de Força: 10x 100m subida firme (esforço forte) c/ descida leve"
+            },
+            {
+                "dist_parte": 3,
+                "desc_parte": f"Tiros de Coordenação: 8x 200m ({p_Z5 if is_iniciante else p_Z6}) c/ 1' rec"
+            },
+            {
+                "dist_parte": 4,
+                "desc_parte": f"Fartlek Progressivo: 4km com trechos de 500m em Z3/Z4 ({p_Z3} a {p_Z4}) / 500m Z2"
+            },
+        ]
+        primario = ciclo_base[(sem - 1) % len(ciclo_base)]
+        secundario = {
+            "dist_parte": 2,
+            "desc_parte": f"Rampa Curta: 8x 100m subida controlada c/ descida leve"
+        }
+        return primario, secundario
+
+    # Fase Específica: intercala VO2/tiros, limiar/tempo run, fartlek e rampa/velocidade
+    if is_curta_media:
+        pool_especifico = [
+            {
+                "dist_parte": 4,
+                "desc_parte": f"Tiros 400m (VO2/Ritmo): 8x 400m ({p_Z5}) c/ 1' rec"
+            },
+            {
+                "dist_parte": 4,
+                "desc_parte": f"Limiar de Lactato: 4km contínuos em Ritmo de Limiar ({p_Z4})"
+            },
+            {
+                "dist_parte": 3,
+                "desc_parte": f"Tiros 200m + Rampa: 8x 200m ({p_Z6}) c/ 45\" rec + 6x 100m subida"
+            },
+            {
+                "dist_parte": 5,
+                "desc_parte": f"Tiros 1000m (Sustentação): 4x 1000m ({p_Z5 if not is_iniciante else p_Z4}) c/ 2' rec"
+            },
+            {
+                "dist_parte": 4,
+                "desc_parte": f"Fartlek Específico: 4km alternando 500m Z5 ({p_Z5}) / 500m Z2 ({p_Z2})"
+            },
+        ]
+        sec_pool = [
+            {
+                "dist_parte": 3,
+                "desc_parte": f"Tiros Curtos 200m: 10x 200m ({p_Z6}) c/ 45\" rec"
+            },
+            {
+                "dist_parte": 3,
+                "desc_parte": f"Limiar Fracionado: 3x 1000m ({p_Z4}) c/ 1'30\" rec"
+            },
+        ]
+    else:
+        # 15 km, 21 km e 42 km: enfatiza limiar, tiros médios/longos e mantém estímulos rápidos intercalados
+        pool_especifico = [
+            {
+                "dist_parte": 6,
+                "desc_parte": f"Limiar Fracionado: 3x 2000m ({p_Z4}) c/ 2'30\" rec"
+            },
+            {
+                "dist_parte": 5,
+                "desc_parte": f"Tiros 1000m (VO2/Limiar): 5x 1000m ({p_Z5 if not is_iniciante else p_Z4}) c/ 2' rec"
+            },
+            {
+                "dist_parte": 6,
+                "desc_parte": f"Tempo Run (Limiar Contínuo): 6km em Ritmo de Limiar ({p_Z4})"
+            },
+            {
+                "dist_parte": 4,
+                "desc_parte": f"Tiros 400m + Rampa: 6x 400m ({p_Z5}) c/ 1' rec + 6x 100m subida"
+            },
+            {
+                "dist_parte": 5,
+                "desc_parte": f"Fartlek de Prova: 5km alternando 1km Z4 ({p_Z4}) / 1km Z2 ({p_Z2})"
+            },
+        ]
+        sec_pool = [
+            {
+                "dist_parte": 4,
+                "desc_parte": f"Tiros 400m (Economia): 8x 400m ({p_Z5}) c/ 1' rec"
+            },
+            {
+                "dist_parte": 3,
+                "desc_parte": f"Tiros 200m + Rampa: 6x 200m ({p_Z6}) c/ 45\" rec + 6x 100m subida"
+            },
+        ]
+
+    # Evita que o treino primário e o secundário sejam do mesmo tipo na mesma semana
+    primario = pool_especifico[(sem - 1) % len(pool_especifico)]
+    secundario = sec_pool[(sem - 1) % len(sec_pool)]
+    if secundario["desc_parte"][:10].lower() == primario["desc_parte"][:10].lower() and len(sec_pool) > 1:
+        secundario = sec_pool[sem % len(sec_pool)]
+
+    return primario, secundario
+
 def encontrar_dia_pre_longo(dias_ordenados, dia_longo):
     if len(dias_ordenados) < 3 or dia_longo not in dias_ordenados:
         return None
     idx_longo = dias_ordenados.index(dia_longo)
     candidato = dias_ordenados[(idx_longo - 1) % len(dias_ordenados)]
-    # Evita marcar como pré-longo se for o único dia antes ou o dia de qualidade principal
     outros = [d for d in dias_ordenados if d != dia_longo]
     if len(outros) >= 2 and candidato != outros[0]:
         return candidato
@@ -140,7 +262,6 @@ def distribuir_volumes_proporcionais(v_sem, dias_ordenados, dia_longo, dia_forte
     if n == 1:
         return {dia_longo: max(3, v_sem)}
 
-    # Peso base do treino longo
     peso_longo = 0.36 if "Avançado" not in experiencia else 0.35
     if "Iniciante" in experiencia:
         peso_longo = min(peso_longo, 0.38)
@@ -156,7 +277,6 @@ def distribuir_volumes_proporcionais(v_sem, dias_ordenados, dia_longo, dia_forte
     restante = max(n - 1, v_sem - vol_longo)
     outros = [d for d in dias_ordenados if d != dia_longo]
 
-    # Atribui pesos relativos por papel do dia na semana
     pesos_outros = {}
     for idx, d in enumerate(outros):
         if d == dia_forte:
@@ -164,9 +284,8 @@ def distribuir_volumes_proporcionais(v_sem, dias_ordenados, dia_longo, dia_forte
         elif d == dia_qualidade_2:
             pesos_outros[d] = 1.10
         elif d == dia_pre_longo:
-            pesos_outros[d] = 0.68  # Volume contido antes do longo
+            pesos_outros[d] = 0.68
         else:
-            # Pequena variação entre rodagens leves para não ficarem todas iguais
             pesos_outros[d] = 0.95 if idx % 2 == 0 else 0.82
 
     soma_pesos = sum(pesos_outros.values())
@@ -176,7 +295,6 @@ def distribuir_volumes_proporcionais(v_sem, dias_ordenados, dia_longo, dia_forte
     for i, d in enumerate(outros):
         if i < len(outros) - 1:
             v_d = max(2, round(restante * (pesos_outros[d] / soma_pesos)))
-            # Garante que sobrem pelo menos 2km para cada dia restante
             max_permitido = restante - alocado_outros - (len(outros) - 1 - i) * 2
             v_d = max(2, min(v_d, max_permitido))
             vols[d] = v_d
@@ -184,7 +302,6 @@ def distribuir_volumes_proporcionais(v_sem, dias_ordenados, dia_longo, dia_forte
         else:
             vols[d] = max(2, restante - alocado_outros)
 
-    # Refina ligeiramente empates consecutivos entre dias leves quando houver sobra/margem
     leves_ordenados = [d for d in outros if d not in (dia_forte, dia_qualidade_2, dia_pre_longo)]
     if len(leves_ordenados) >= 2:
         d_a, d_b = leves_ordenados[0], leves_ordenados[1]
@@ -192,7 +309,6 @@ def distribuir_volumes_proporcionais(v_sem, dias_ordenados, dia_longo, dia_forte
             vols[d_a] += 1
             vols[d_b] -= 1
 
-    # Garante que o dia pré-longo não fique maior que os demais dias leves
     if dia_pre_longo and dia_pre_longo in vols and len(leves_ordenados) >= 1:
         menor_leve = min(vols[d] for d in leves_ordenados)
         if vols[dia_pre_longo] > menor_leve and menor_leve > 2:
@@ -338,9 +454,9 @@ wpp_venda = "https://api.whatsapp.com/send?phone=5562981045600&text=Oi%20Raul!%2
 st.markdown(f"<a href='{wpp_venda}' target='_blank' class='link-comprar'>Não tem um código? Clique aqui para comprar.</a>", unsafe_allow_html=True)
 
 texto_aviso_lesao = """
-<strong>⚠️ AVISO DE RISCO: LASTRO FISIOLÓGICO</strong><br>
-A corrida de performance é multifatorial. O volume proposto precisa ser avaliado contra o seu tempo de experiência e lastro fisiológico. Aumentos bruscos elevam drasticamente o risco de lesões articulares e tendíneas.<br><br>
-Para que seu corpo absorva os treinos com segurança, é indispensável o acompanhamento de uma <strong>equipe multidisciplinar</strong> (Profissional de Educação Física e Fisioterapeuta). Treinar sem regulação de fadiga é perigoso.
+<strong>⚠️ AVISO DE RISCO: LASTRO FISIOLÓGICO, SINAIS DE ALERTA E PREVENÇÃO DE LESÕES</strong><br>
+A corrida de performance é multifatorial. O volume e os estímulos intercalados precisam respeitar o seu <strong>lastro fisiológico</strong> (tempo de experiência) e o princípio da progressão.<br><br>
+<strong>O que costuma ser esperado vs. o que exige atenção:</strong> Respiração acelerada conforme o ritmo, fadiga muscular transitória em sessões de limiar/tiros ou leve rigidez inicial são comuns. Por outro lado, <strong>palpitações persistentes</strong>, dor/aperto no peito, falta de ar desproporcional, tontura, ou <strong>dor articular/muscular aguda ou recorrente</strong> que altera a passada são sinais de alerta para interromper o esforço e buscar avaliação com médico, fisioterapeuta e profissional de educação física.
 """
 
 if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_container_width=True):
@@ -357,289 +473,4 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                 p_Z1 = f"{formatar_pace(ref_alvo + 70)} a {formatar_pace(ref_alvo + 90)}" 
                 p_Z2 = f"{formatar_pace(ref_alvo + 45)} a {formatar_pace(ref_alvo + 65)}"
                 p_Z3 = f"{formatar_pace(ref_alvo + 25)} a {formatar_pace(ref_alvo + 45)}"
-                p_Z4 = f"{formatar_pace(ref_alvo + 5)} a {formatar_pace(ref_alvo + 25)}"
-                p_Z5 = f"{formatar_pace(ref_alvo - 15)} a {formatar_pace(ref_alvo + 5)}"
-                p_Z6 = f"{formatar_pace(ref_alvo - 35)} a {formatar_pace(ref_alvo - 15)}"
-                
-                dias_restantes = (data_prova - date.today()).days
-                semanas_totais = max(1, math.ceil(dias_restantes / 7))
-                
-                st.success(f"Projeto VIP liberado para {nome_aluno}! Faltam {semanas_totais} semanas.")
-                
-                st.divider()
-                st.subheader("📅 Periodização Científica (Ondulatória 3:1 + Polimento)")
-                
-                dias_ordenados = sorted(dias_selecionados, key=lambda x: dias_semana_ordem[x])
-                outros_dias = [d for d in dias_ordenados if d != dia_longo]
-                is_long_dist = dist_nome in ["15 km", "21 km", "42 km"]
-                
-                polimento_semanas = semanas_polimento_por_distancia(dist_nome)
-                ciclo_exibicao = min(semanas_totais, 24)
-                dados_pdf = []
-                
-                for sem in range(1, ciclo_exibicao + 1):
-                    semanas_faltando = ciclo_exibicao - sem
-                    
-                    posicao_ciclo = (sem - 1) % 4
-                    if posicao_ciclo == 0: mult_vol = 1.05
-                    elif posicao_ciclo == 1: mult_vol = 1.10
-                    elif posicao_ciclo == 2: mult_vol = 1.15
-                    else: mult_vol = 0.90
-                    
-                    if semanas_faltando < polimento_semanas:
-                        fase = "Polimento (Tapering)"
-                        passo_pol = polimento_semanas - semanas_faltando
-                        fatores_pol = {1: 0.70, 2: 0.55, 3: 0.45, 4: 0.35}
-                        f_pol = fatores_pol.get(passo_pol, 0.45)
-                        v_sem = max(10, round(volume_sem * f_pol))
-                        treino_forte_info = {
-                            "dist_parte": 3,
-                            "desc_parte": f"3km Ritmo Limiar ({p_Z4}) + 4x 200m Velocidade ({p_Z6}) c/ 1' rec"
-                        }
-                    elif sem <= max(1, math.floor((ciclo_exibicao - polimento_semanas) * 0.45)):
-                        fase = "Base Aeróbica"
-                        v_sem = round(volume_sem * mult_vol)
-                        if sem % 2 == 0:
-                            treino_forte_info = {
-                                "dist_parte": 4,
-                                "desc_parte": f"Fartlek: 4km alternando 1km Forte ({p_Z4}) / 1km Leve ({p_Z2})"
-                            }
-                        else:
-                            treino_forte_info = {
-                                "dist_parte": 2,
-                                "desc_parte": f"Rampa: 10x 100m subida forte c/ descida leve"
-                            }
-                    else:
-                        fase = "Fase Específica"
-                        mult_vol_especifico = mult_vol + 0.10 if posicao_ciclo != 3 else 1.00
-                        v_sem = round(volume_sem * mult_vol_especifico)
-                        
-                        if not is_long_dist:
-                            if sem % 3 == 0:
-                                treino_forte_info = {
-                                    "dist_parte": 3,
-                                    "desc_parte": f"Tiros 200m: 12x 200m ({p_Z6}) c/ 45\" rec"
-                                }
-                            elif sem % 3 == 1:
-                                treino_forte_info = {
-                                    "dist_parte": 4,
-                                    "desc_parte": f"Tiros 400m: 8x 400m ({p_Z5}) c/ 1' rec"
-                                }
-                            else:
-                                treino_forte_info = {
-                                    "dist_parte": 4,
-                                    "desc_parte": f"Limiar: 4km em Ritmo de Limiar ({p_Z4})"
-                                }
-                        else:
-                            if sem % 3 == 0:
-                                treino_forte_info = {
-                                    "dist_parte": 6,
-                                    "desc_parte": f"Limiar: 3x 2000m ({p_Z4}) c/ 2'30\" rec"
-                                }
-                            elif sem % 3 == 1:
-                                treino_forte_info = {
-                                    "dist_parte": 6,
-                                    "desc_parte": f"Limiar Contínuo: 6km ({p_Z4})"
-                                }
-                            else:
-                                treino_forte_info = {
-                                    "dist_parte": 5,
-                                    "desc_parte": f"Tiros 1000m: 5x 1000m ({p_Z5}) c/ 2' rec"
-                                }
-                    
-                    dia_forte = outros_dias[0] if len(outros_dias) > 0 else None
-                    dia_qualidade_2 = outros_dias[2] if len(outros_dias) > 2 else None
-                    dia_pre_longo = encontrar_dia_pre_longo(dias_ordenados, dia_longo)
-
-                    vols_dias = distribuir_volumes_proporcionais(
-                        v_sem=v_sem,
-                        dias_ordenados=dias_ordenados,
-                        dia_longo=dia_longo,
-                        dia_forte=dia_forte,
-                        dia_qualidade_2=dia_qualidade_2,
-                        dia_pre_longo=dia_pre_longo,
-                        experiencia=experiencia,
-                        fase=fase
-                    )
-                    v_sem_real = sum(vols_dias.values())
-
-                    tabela = []
-                    for dia in dias_ordenados:
-                        vol_dia = vols_dias[dia]
-                        if dia == dia_longo:
-                            if fase == "Fase Específica" and vol_dia >= 12 and "Iniciante" not in experiencia:
-                                aq_longo = 2
-                                desaq_longo = 2
-                                bloco_limiar = max(2, vol_dia - aq_longo - desaq_longo)
-                                estr_longo = f"Longo ({vol_dia}km): {aq_longo}km Aq ({p_Z1}) + {bloco_limiar}km Bloco ({p_Z4}) + {desaq_longo}km Desaq ({p_Z1})"
-                            else:
-                                aq_longo = 2 if vol_dia >= 8 else 1
-                                desaq_longo = 1
-                                miolo_longo = max(1, vol_dia - aq_longo - desaq_longo)
-                                estr_longo = f"Longo ({vol_dia}km): {aq_longo}km Aq ({p_Z1}) + {miolo_longo}km ({p_Z2}) + {desaq_longo}km Desaq ({p_Z1})"
-                            tabela.append({"Dia": dia, "Treino": f"{vol_dia}km", "Estrutura": estr_longo})
-                            
-                        elif dia == dia_forte:
-                            desaq_f = 1
-                            parte_esp = min(treino_forte_info["dist_parte"], max(1, vol_dia - 2))
-                            aq_f = max(1, vol_dia - parte_esp - desaq_f)
-                            vol_dia_real = aq_f + parte_esp + desaq_f
-                            vols_dias[dia] = vol_dia_real
-                            tabela.append({
-                                "Dia": dia,
-                                "Treino": f"{vol_dia_real}km",
-                                "Estrutura": f"{aq_f}km Aq ({p_Z1}) + {treino_forte_info['desc_parte']} + {desaq_f}km Desaq ({p_Z1})"
-                            })
-                            
-                        elif dia == dia_qualidade_2:
-                            desaq_q2 = 1
-                            parte_q2 = min(3, max(1, vol_dia - 2))
-                            aq_q2 = max(1, vol_dia - parte_q2 - desaq_q2)
-                            vol_dia_q2 = aq_q2 + parte_q2 + desaq_q2
-                            vols_dias[dia] = vol_dia_q2
-                            tabela.append({
-                                "Dia": dia,
-                                "Treino": f"{vol_dia_q2}km",
-                                "Estrutura": f"{aq_q2}km Aq ({p_Z1}) + Tiros 200m: 10x 200m ({p_Z6}) c/ 45\" rec + {desaq_q2}km Desaq ({p_Z1})"
-                            })
-                            
-                        elif dia == dia_pre_longo:
-                            tabela.append({
-                                "Dia": dia,
-                                "Treino": f"{vol_dia}km",
-                                "Estrutura": f"Soltura Leve Pré-Longo ({p_Z2})"
-                            })
-                            
-                        else:
-                            tabela.append({
-                                "Dia": dia,
-                                "Treino": f"{vol_dia}km",
-                                "Estrutura": f"Rodagem Contínua Leve ({p_Z2})"
-                            })
-
-                    v_sem_real = sum(vols_dias.values())
-                    dados_pdf.append({"semana": sem, "fase": fase, "volume": v_sem_real, "treinos": tabela})
-                    
-                    with st.expander(f"Semana {sem} - {fase} | Volume: {v_sem_real} km"):
-                        st.dataframe(pd.DataFrame(tabela), hide_index=True)
-
-                # ==========================================
-                # GERAÇÃO DO PDF - IDENTIDADE VISUAL RAUL ROMÃO
-                # ==========================================
-                st.markdown("<hr style='border-top: 1px dashed #333; margin: 30px 0px;'>", unsafe_allow_html=True)
-                st.subheader("📥 Download da Planilha Oficial")
-                
-                pdf = FPDF()
-                pdf.set_auto_page_break(auto=True, margin=12)
-                pdf.add_page()
-                
-                # FAIXA PRETA E LOGO
-                pdf.set_fill_color(13, 13, 13)
-                pdf.rect(0, 0, 210, 45, 'F')
-                
-                try:
-                    pdf.image("RAUL ROMÃO PNG 2.png", x=35, y=5, w=140)
-                    pdf.ln(45)
-                except:
-                    pdf.set_x(pdf.l_margin)
-                    pdf.set_font("Arial", 'B', 20)
-                    pdf.set_text_color(0, 174, 239)
-                    pdf.cell(0, 12, "RAUL ROMAO ASSESSORIA ESPORTIVA", ln=True, align='C')
-                    pdf.ln(8)
-                
-                # DADOS DO ATLETA
-                pdf.set_x(pdf.l_margin)
-                pdf.set_font("Arial", 'B', 12)
-                pdf.set_text_color(0, 174, 239)
-                pdf.cell(0, 8, "DADOS DO ATLETA E PREPARACAO:", ln=True, align='L')
-                
-                pdf.set_x(pdf.l_margin)
-                pdf.set_font("Arial", 'B', 10)
-                pdf.set_text_color(40, 40, 40)
-                info_atleta = (
-                    f"Atleta: {limpa_texto(nome_aluno)} | Nivel: {limpa_texto(experiencia.split(' ')[0])}\n"
-                    f"Prova Alvo: {limpa_texto(dist_nome)} | Data: {data_prova.strftime('%d/%m/%Y')} ({semanas_totais} sem. | Polimento: {polimento_semanas} sem.)\n"
-                    f"Tempo Atual: {limpa_texto(tempo_atual)}  >>>  Tempo Alvo: {limpa_texto(tempo_alvo)}"
-                )
-                pdf.multi_cell(0, 6.5, info_atleta, border=1, align='L')
-                pdf.ln(5)
-                
-                # ZONAS DE TREINAMENTO (Z1 AO Z6 UMA EMBAIXO DA OUTRA, COM CORES)
-                pdf.set_x(pdf.l_margin)
-                pdf.set_font("Arial", 'B', 11)
-                pdf.set_text_color(0, 0, 0)
-                pdf.cell(0, 8, "ZONAS DE TREINAMENTO (RITMOS ALVO):", ln=True, align='L')
-                
-                zonas_linhas = [
-                    ("Z1 - Regenerativo / Aq", p_Z1, (220, 245, 225), (20, 100, 30)),
-                    ("Z2 - Endurance / Leve", p_Z2, (220, 245, 225), (20, 100, 30)),
-                    ("Z3 - Tempo Run", p_Z3, (255, 245, 200), (150, 100, 0)),
-                    ("Z4 - Limiar", p_Z4, (255, 245, 200), (150, 100, 0)),
-                    ("Z5 - VO2 Max", p_Z5, (250, 215, 215), (150, 20, 20)),
-                    ("Z6 - Velocidade", p_Z6, (250, 215, 215), (150, 20, 20)),
-                ]
-                
-                pdf.set_font("Arial", 'B', 9)
-                for nome_z, pace_z, cor_fundo, cor_texto in zonas_linhas:
-                    pdf.set_x(pdf.l_margin)
-                    pdf.set_fill_color(*cor_fundo)
-                    pdf.set_text_color(*cor_texto)
-                    pdf.cell(65, 6.5, limpa_texto(f" {nome_z}"), border=1, fill=True, align='L')
-                    pdf.cell(55, 6.5, limpa_texto(f" {pace_z}"), border=1, fill=True, ln=True, align='L')
-                
-                pdf.ln(6)
-                
-                # GRÁFICO DE EVOLUÇÃO SEMANAL DE VOLUME
-                try:
-                    grafico_buf = gerar_grafico_volume_pdf(dados_pdf)
-                    if pdf.get_y() > 215:
-                        pdf.add_page()
-                    pdf.set_x(pdf.l_margin)
-                    pdf.image(grafico_buf, x=pdf.l_margin, y=pdf.get_y(), w=190)
-                    pdf.ln(72)
-                except Exception:
-                    pass
-                
-                # LISTAGEM DOS TREINOS
-                for sem_info in dados_pdf:
-                    pdf.set_x(pdf.l_margin)
-                    pdf.set_font("Arial", 'B', 10.5)
-                    pdf.set_fill_color(45, 45, 45)
-                    pdf.set_text_color(255, 255, 255)
-                    cab_sem = limpa_texto(f" SEMANA {sem_info['semana']} - {sem_info['fase']} | Volume: {sem_info['volume']}km")
-                    pdf.cell(0, 7.5, cab_sem, ln=True, fill=True, align='L')
-                    
-                    pdf.set_text_color(0, 0, 0)
-                    for tr in sem_info['treinos']:
-                        pdf.set_x(pdf.l_margin)
-                        pdf.set_font("Arial", 'B', 9.5)
-                        pdf.set_fill_color(242, 242, 242)
-                        linha_dia = limpa_texto(f" {tr['Dia']} | Vol: {tr['Treino']}")
-                        pdf.cell(0, 6.5, linha_dia, ln=True, fill=True, align='L', border='LTR')
-                        
-                        pdf.set_x(pdf.l_margin)
-                        pdf.set_font("Arial", '', 9.5)
-                        texto_limpo = limpa_texto(tr['Estrutura']).replace('"', " seg")
-                        pdf.multi_cell(0, 6, f" {texto_limpo}", align='L', border='LBR')
-                    pdf.ln(3.5)
-                
-                pdf.ln(2)
-                pdf.set_x(pdf.l_margin)
-                pdf.set_font("Arial", 'B', 8)
-                pdf.set_text_color(200, 30, 30)
-                pdf.multi_cell(0, 5, "AVISO DE RISCO: A corrida exige LASTRO FISIOLOGICO. Aumentos bruscos de carga e intensidade elevam o risco de lesoes. O acompanhamento de uma equipe multidisciplinar e fundamental para absorver essa planilha com seguranca.", align='L')
-                
-                pdf_bytes = bytes(pdf.output())
-                
-                st.download_button(label="📄 BAIXAR PLANILHA PDF OFICIAL", data=pdf_bytes, file_name="RaulRomao_Assessoria.pdf", mime="application/pdf", type="secondary", use_container_width=True)
-                
-                st.markdown(f"<div class='disclaimer-planilha'>{texto_aviso_lesao}</div>", unsafe_allow_html=True)
-                
-                st.markdown(f"[💬 Iniciar Acompanhamento Humanizado na Evolution Run](https://api.whatsapp.com/send?phone=5562981045600&text=Oi%20Raul!%20Gerei%20minha%20periodização%20VIP.%20Gostaria%20de%20iniciar%20a%20assessoria%20com%20vocês%20para%20treinar%20com%20segurança.)")
-                
-            except ValueError:
-                st.error("Erro numérico. Verifique os tempos (Ex: 5000 para 50:00).")
-        else:
-            st.error("🔒 Código VIP incorreto. Tente novamente.")
-    else:
-        st.warning("⚠️ Preencha Nome Completo, Nível de Experiência e Tempos para o VIP funcionar.")
+                p_Z4
