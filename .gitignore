@@ -1,0 +1,7 @@
+# Arquivos locais e segredos — não commitar
+__pycache__/
+*.pyc
+.env
+.streamlit/secrets.toml
+codes.db
+*.db

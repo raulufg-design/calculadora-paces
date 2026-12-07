@@ -3,6 +3,7 @@ import pandas as pd
 from datetime import date, timedelta
 import math
 import io
+import os
 from fpdf import FPDF
 import matplotlib.pyplot as plt
 
@@ -57,7 +58,33 @@ except:
     st.markdown("<h2 class='titulo'>RAUL ROMÃO</h2>", unsafe_allow_html=True)
 st.markdown("<div class='subtitulo'>ASSESSORIA ESPORTIVA | PERIODIZAÇÃO</div>", unsafe_allow_html=True)
 
-codigos_validos = ["EVOLUTION", "RAUL2026", "EVO001", "EVO002", "EVO003", "VIP001"]
+def _carregar_codigos_vip():
+    """Lê os códigos VIP de segredo, sem deixar nenhum código escrito no repo.
+
+    Ordem de leitura: variável de ambiente CODIGOS_VIP, depois st.secrets.
+    Aceita uma string com códigos separados por vírgula ou uma lista.
+    Se nada estiver configurado, devolve um conjunto vazio e o acesso VIP
+    fica bloqueado (não libera por padrão).
+    """
+    valores = [os.environ.get("CODIGOS_VIP", "")]
+    try:
+        segredo = st.secrets.get("CODIGOS_VIP", "")
+    except Exception:
+        segredo = ""
+    if isinstance(segredo, str):
+        valores.append(segredo)
+    elif isinstance(segredo, (list, tuple)):
+        valores.extend(str(v) for v in segredo)
+    codigos = set()
+    for valor in valores:
+        for codigo in str(valor).split(","):
+            codigo = codigo.strip().upper()
+            if codigo:
+                codigos.add(codigo)
+    return codigos
+
+
+codigos_validos = _carregar_codigos_vip()
 dias_semana_ordem = {"Segunda": 0, "Terça": 1, "Quarta": 2, "Quinta": 3, "Sexta": 4, "Sábado": 5, "Domingo": 6}
 
 def converter_para_minutos(tempo_str):
