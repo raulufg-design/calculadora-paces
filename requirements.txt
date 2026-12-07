@@ -1,2 +1,4 @@
-fpdf2
-matplotlib
+streamlit==1.59.2
+pandas==2.3.3
+fpdf2==2.8.9
+matplotlib==3.10.9

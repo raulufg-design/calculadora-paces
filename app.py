@@ -102,23 +102,30 @@ def converter_para_minutos(tempo_str):
     elif len(numeros) == 6: return int(numeros[:2])*60 + int(numeros[2:4]) + int(numeros[4:])/60
     raise ValueError
 
+def validar_entradas_vip(tempo_atual, tempo_alvo, data_prova):
+    """Valida tempos e data da prova antes de gerar a periodização.
+
+    Tempos precisam ser parseáveis por converter_para_minutos e estar
+    entre 3 e 600 minutos; a prova precisa ser daqui a pelo menos 7 dias.
+    Devolve uma mensagem de erro em português, ou None se tudo estiver válido.
+    """
+    for rotulo, valor in (("Tempo Atual", tempo_atual), ("Tempo Alvo", tempo_alvo)):
+        try:
+            minutos = converter_para_minutos(valor)
+        except (ValueError, TypeError):
+            return f"{rotulo} inválido: digite um tempo válido (Ex: 5000 para 50:00)."
+        if not 3 <= minutos <= 600:
+            return f"{rotulo} fora do intervalo esperado (entre 3 e 600 minutos)."
+    if data_prova < date.today() + timedelta(days=7):
+        return "A data da prova deve ser pelo menos 7 dias a partir de hoje."
+    return None
+
 def formatar_pace(segundos_totais):
     s_int = int(round(segundos_totais))
     m = s_int // 60
     s = s_int % 60
     return f"{m:02d}:{s:02d}"
 
-def limpa_texto(texto):
-    trocas = {
-        "é": "e", "á": "a", "í": "i", "ó": "o", "ú": "u",
-        "ç": "c", "ã": "a", "õ": "o", "ê": "e", "â": "a",
-        "ô": "o", "É": "E", "Á": "A", "Í": "I", "Ó": "O",
-        "Ú": "U", "Ç": "C", "Ã": "A", "Õ": "O", "Ê": "E",
-        "Â": "A", "Ô": "O", "–": "-", "—": "-"
-    }
-    for k, v in trocas.items():
-        texto = texto.replace(k, v)
-    return texto.encode("latin-1", "replace").decode("latin-1")
 
 def obter_recomendacao_dias(dist_nome, experiencia):
     if dist_nome in ["3 km", "5 km", "10 km"]:
@@ -337,6 +344,27 @@ def distribuir_volumes_proporcionais(v_sem, dias_ordenados, dia_longo, dia_forte
 
     return vols
 
+def _garantir_fontes():
+    """Garante os arquivos .ttf das fontes DejaVu, decodificando o .b64 do repo.
+
+    Os .ttf são binários e não vão para o Git pelo conector; o repositório
+    guarda só o .b64 (fonte recortada para latim/pontuação) e o .ttf é
+    gerado na primeira execução. Se o .ttf já existir, não faz nada.
+    Devolve o diretório das fontes.
+    """
+    import base64
+
+    pasta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
+    for nome in ("DejaVuSans.ttf", "DejaVuSans-Bold.ttf"):
+        caminho = os.path.join(pasta, nome)
+        if not os.path.exists(caminho):
+            with open(caminho + ".b64", "r", encoding="ascii") as f:
+                dados = base64.b64decode(f.read())
+            with open(caminho, "wb") as f:
+                f.write(dados)
+    return pasta
+
+
 def gerar_grafico_volume_pdf(dados_pdf):
     semanas = [f"S{d['semana']}" for d in dados_pdf]
     volumes = [d['volume'] for d in dados_pdf]
@@ -476,6 +504,9 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
     if nome_aluno and tempo_atual and tempo_alvo and dias_selecionados and dia_longo:
         if senha_vip.upper() in codigos_validos:
             try:
+                erro_validacao = validar_entradas_vip(tempo_atual, tempo_alvo, data_prova)
+                if erro_validacao:
+                    raise ValueError(erro_validacao)
                 min_atual = converter_para_minutos(tempo_atual)
                 min_alvo = converter_para_minutos(tempo_alvo)
                 dist_km = distancias[dist_nome]
@@ -632,6 +663,9 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                 pdf = FPDF()
                 pdf.set_auto_page_break(auto=True, margin=12)
                 pdf.add_page()
+                pasta_fontes = _garantir_fontes()
+                pdf.add_font("DejaVu", "", os.path.join(pasta_fontes, "DejaVuSans.ttf"))
+                pdf.add_font("DejaVu", "B", os.path.join(pasta_fontes, "DejaVuSans-Bold.ttf"))
                 
                 # FAIXA PRETA E LOGO
                 pdf.set_fill_color(13, 13, 13)
@@ -642,31 +676,31 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                     pdf.ln(45)
                 except:
                     pdf.set_x(pdf.l_margin)
-                    pdf.set_font("Arial", 'B', 20)
+                    pdf.set_font("DejaVu", 'B', 20)
                     pdf.set_text_color(0, 174, 239)
-                    pdf.cell(0, 12, "RAUL ROMAO ASSESSORIA ESPORTIVA", ln=True, align='C')
+                    pdf.cell(0, 12, "RAUL ROMÃO ASSESSORIA ESPORTIVA", ln=True, align='C')
                     pdf.ln(8)
                 
                 # DADOS DO ATLETA
                 pdf.set_x(pdf.l_margin)
-                pdf.set_font("Arial", 'B', 12)
+                pdf.set_font("DejaVu", 'B', 12)
                 pdf.set_text_color(0, 174, 239)
-                pdf.cell(0, 8, "DADOS DO ATLETA E PREPARACAO:", ln=True, align='L')
+                pdf.cell(0, 8, "DADOS DO ATLETA E PREPARAÇÃO:", ln=True, align='L')
                 
                 pdf.set_x(pdf.l_margin)
-                pdf.set_font("Arial", 'B', 10)
+                pdf.set_font("DejaVu", 'B', 10)
                 pdf.set_text_color(40, 40, 40)
                 info_atleta = (
-                    f"Atleta: {limpa_texto(nome_aluno)} | Nivel: {limpa_texto(experiencia.split(' ')[0])}\n"
-                    f"Prova Alvo: {limpa_texto(dist_nome)} | Data: {data_prova.strftime('%d/%m/%Y')} ({semanas_totais} sem. | Polimento: {polimento_semanas} sem.)\n"
-                    f"Tempo Atual: {limpa_texto(tempo_atual)}  >>>  Tempo Alvo: {limpa_texto(tempo_alvo)}"
+                    f"Atleta: {nome_aluno} | Nível: {experiencia.split(' ')[0]}\n"
+                    f"Prova Alvo: {dist_nome} | Data: {data_prova.strftime('%d/%m/%Y')} ({semanas_totais} sem. | Polimento: {polimento_semanas} sem.)\n"
+                    f"Tempo Atual: {tempo_atual}  >>>  Tempo Alvo: {tempo_alvo}"
                 )
                 pdf.multi_cell(0, 6.5, info_atleta, border=1, align='L')
                 pdf.ln(5)
                 
                 # ZONAS DE TREINAMENTO COLORIDAS
                 pdf.set_x(pdf.l_margin)
-                pdf.set_font("Arial", 'B', 11)
+                pdf.set_font("DejaVu", 'B', 11)
                 pdf.set_text_color(0, 0, 0)
                 pdf.cell(0, 8, "ZONAS DE TREINAMENTO (RITMOS ALVO):", ln=True, align='L')
                 
@@ -679,13 +713,13 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                     ("Z6 - Velocidade / Tiros", p_Z6, (250, 215, 215), (150, 20, 20)),
                 ]
                 
-                pdf.set_font("Arial", 'B', 9)
+                pdf.set_font("DejaVu", 'B', 9)
                 for nome_z, pace_z, cor_fundo, cor_texto in zonas_linhas:
                     pdf.set_x(pdf.l_margin)
                     pdf.set_fill_color(*cor_fundo)
                     pdf.set_text_color(*cor_texto)
-                    pdf.cell(65, 6.5, limpa_texto(f" {nome_z}"), border=1, fill=True, align='L')
-                    pdf.cell(55, 6.5, limpa_texto(f" {pace_z}"), border=1, fill=True, ln=True, align='L')
+                    pdf.cell(65, 6.5, f" {nome_z}", border=1, fill=True, align='L')
+                    pdf.cell(55, 6.5, f" {pace_z}", border=1, fill=True, ln=True, align='L')
                 
                 pdf.ln(6)
                 
@@ -703,45 +737,44 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                 # LISTAGEM DOS TREINOS
                 for sem_info in dados_pdf:
                     pdf.set_x(pdf.l_margin)
-                    pdf.set_font("Arial", 'B', 10.5)
+                    pdf.set_font("DejaVu", 'B', 10.5)
                     pdf.set_fill_color(45, 45, 45)
                     pdf.set_text_color(255, 255, 255)
-                    cab_sem = limpa_texto(f" SEMANA {sem_info['semana']} - {sem_info['fase']} | Volume Total: {sem_info['volume']}km")
+                    cab_sem = f" SEMANA {sem_info['semana']} - {sem_info['fase']} | Volume Total: {sem_info['volume']}km"
                     pdf.cell(0, 7.5, cab_sem, ln=True, fill=True, align='L')
                     
                     pdf.set_text_color(0, 0, 0)
                     for tr in sem_info['treinos']:
                         pdf.set_x(pdf.l_margin)
-                        pdf.set_font("Arial", 'B', 9.5)
+                        pdf.set_font("DejaVu", 'B', 9.5)
                         pdf.set_fill_color(242, 242, 242)
-                        linha_dia = limpa_texto(f" {tr['Dia']} | Vol: {tr['Treino']}")
+                        linha_dia = f" {tr['Dia']} | Vol: {tr['Treino']}"
                         pdf.cell(0, 6.5, linha_dia, ln=True, fill=True, align='L', border='LTR')
                         
                         pdf.set_x(pdf.l_margin)
-                        pdf.set_font("Arial", '', 9.5)
-                        texto_limpo = limpa_texto(tr['Estrutura']).replace('"', " seg")
-                        pdf.multi_cell(0, 6, f" {texto_limpo}", align='L', border='LBR')
+                        pdf.set_font("DejaVu", '', 9.5)
+                        pdf.multi_cell(0, 6, f" {tr['Estrutura']}", align='L', border='LBR')
                     pdf.ln(3.5)
                 
                 # ORIENTAÇÕES FINAIS (DESCONFORTOS E SINAIS DE ALERTA)
                 pdf.ln(3)
                 pdf.set_x(pdf.l_margin)
-                pdf.set_font("Arial", 'B', 10)
+                pdf.set_font("DejaVu", 'B', 10)
                 pdf.set_text_color(180, 25, 25)
-                pdf.cell(0, 6.5, "ORIENTACOES DE SEGURANCA E SINAIS DE ALERTA DURANTE O TREINO:", ln=True, align='L')
+                pdf.cell(0, 6.5, "ORIENTAÇÕES DE SEGURANÇA E SINAIS DE ALERTA DURANTE O TREINO:", ln=True, align='L')
                 
                 pdf.set_x(pdf.l_margin)
-                pdf.set_font("Arial", '', 8.5)
+                pdf.set_font("DejaVu", '', 8.5)
                 pdf.set_text_color(50, 50, 50)
                 texto_final_pdf = (
-                    "- O que costuma ser esperado: respiracao ofegante proporcional ao ritmo da sessao, fadiga e/ou "
-                    "queimacao muscular temporaria em treinos de limiar e tiros, e leve rigidez muscular inicial que cede com o aquecimento.\n"
-                    "- Quando redobrar a atencao: palpitacoes anormais, dor ou aperto no peito, tontura, mal-estar subitaneo, "
-                    "ou dores articulares/musculares agudas ou recorrentes que alteram a sua biomecanica/passada.\n"
-                    "- Nestes casos de alerta: interrompa ou adapte o treino e procure avaliacao de um medico, fisioterapeuta e "
-                    "do seu profissional de educacao fisica. O lastro fisiologico leva tempo para se adaptar. Respeite as cargas."
+                    "- O que costuma ser esperado: respiração ofegante proporcional ao ritmo da sessão, fadiga e/ou "
+                    "queimação muscular temporária em treinos de limiar e tiros, e leve rigidez muscular inicial que cede com o aquecimento.\n"
+                    "- Quando redobrar a atenção: palpitações anormais, dor ou aperto no peito, tontura, mal-estar súbito, "
+                    "ou dores articulares/musculares agudas ou recorrentes que alteram a sua biomecânica/passada.\n"
+                    "- Nestes casos de alerta: interrompa ou adapte o treino e procure avaliação de um médico, fisioterapeuta e "
+                    "do seu profissional de educação física. O lastro fisiológico leva tempo para se adaptar. Respeite as cargas."
                 )
-                pdf.multi_cell(0, 5, limpa_texto(texto_final_pdf), border=1, align='L')
+                pdf.multi_cell(0, 5, texto_final_pdf, border=1, align='L')
                 
                 pdf_bytes = bytes(pdf.output())
                 
@@ -751,8 +784,8 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                 
                 st.markdown(f"[💬 Iniciar Acompanhamento Humanizado na Evolution Run](https://api.whatsapp.com/send?phone=5562981045600&text=Oi%20Raul!%20Gerei%20minha%20periodização%20VIP.%20Gostaria%20de%20iniciar%20a%20assessoria%20com%20vocês%20para%20treinar%20com%20segurança.)")
                 
-            except ValueError:
-                st.error("Erro numérico. Verifique os tempos (Ex: 5000 para 50:00).")
+            except ValueError as e:
+                st.error(str(e) if str(e) else "Erro numérico. Verifique os tempos (Ex: 5000 para 50:00).")
         else:
             st.error("🔒 Código VIP incorreto. Tente novamente.")
     else:
