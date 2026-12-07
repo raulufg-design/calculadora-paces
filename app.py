@@ -49,6 +49,9 @@ st.markdown("""
     
     [data-testid="stDataFrame"] { width: 100%; }
     .streamlit-expanderHeader { font-weight: bold !important; color: #00AEEF !important; }
+    /* B4: rótulos dos campos em cinza claro sobre o fundo escuro */
+    [data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] p { color: #ededed !important; }
+    .stTextInput label, .stSelectbox label, .stNumberInput label, .stDateInput label, .stMultiSelect label { color: #ededed !important; }
     </style>
 """, unsafe_allow_html=True)
 
@@ -176,7 +179,7 @@ def erro_tempo(tempo_str, dist_nome, rotulo):
     try:
         minutos = converter_para_minutos(tempo_str)
     except (ValueError, TypeError):
-        return f"{rotulo} inválido: digite um tempo válido (Ex: 5000 para 50:00)."
+        return f"{rotulo} inválido: digite um tempo válido (Ex: 50:00)."
     dist_km = distancias.get(dist_nome)
     if dist_km is None:
         if not 3 <= minutos <= 600:
@@ -200,7 +203,7 @@ def validar_entradas_vip(tempo_atual, tempo_alvo, data_prova, dist_teste, dist_a
     - Volume: ao menos 1 km por dia de treino (F2).
     Devolve uma mensagem de erro em português, ou None se tudo estiver válido.
     """
-    erro = erro_tempo(tempo_atual, dist_teste, "Tempo Atual")
+    erro = erro_tempo(tempo_atual, dist_teste, "Tempo Atual (na distância do teste)")
     if erro:
         return erro
     erro = erro_tempo(tempo_alvo, dist_alvo, "Tempo Alvo")
@@ -210,7 +213,7 @@ def validar_entradas_vip(tempo_atual, tempo_alvo, data_prova, dist_teste, dist_a
         min_atual = converter_para_minutos(tempo_atual)
         min_alvo = converter_para_minutos(tempo_alvo)
     except (ValueError, TypeError):
-        return "Tempo inválido: digite um tempo válido (Ex: 5000 para 50:00)."
+        return "Tempo inválido: digite um tempo válido (Ex: 50:00)."
     # O alvo precisa ser mais rápido que o atual — comparado em PACE,
     # porque o teste e a prova-alvo podem ter distâncias diferentes
     # (ex.: teste de 10 km em 60:00 e alvo de 42 km em 200:00).
@@ -616,7 +619,7 @@ distancias = {"3 km": 3, "5 km": 5, "10 km": 10, "15 km": 15, "21 km": 21.097, "
 # ==========================================
 st.markdown("### 1️⃣ Diagnóstico de Performance (Seu Nível Atual)")
 dist_nome = st.selectbox("Qual foi a distância do seu último teste ou prova?", ["3 km", "5 km", "10 km", "15 km", "21 km", "42 km"], key="dist_gratis")
-tempo_atual = st.text_input("Tempo Realizado (Ex: 5000 para 50:00)", placeholder="Ex: 5000", key="tempo_gratis")
+tempo_atual = st.text_input("Tempo Realizado (na distância acima)", placeholder="Ex: 50:00", key="tempo_gratis")
 
 if st.button("CALCULAR DIAGNÓSTICO (GRÁTIS)", type="primary", use_container_width=True):
     if tempo_atual:
@@ -661,6 +664,7 @@ if st.button("CALCULAR DIAGNÓSTICO (GRÁTIS)", type="primary", use_container_wi
                 st.markdown(f'<table class="evo-table">{linhas_pred}</table>', unsafe_allow_html=True)
             
                 st.markdown("<div class='aviso-box'><strong>⚠️ Atenção:</strong> A corrida é um esporte multifatorial. Estas projeções são ideais e matemáticas. Absorver essas cargas na vida real exige adaptação mecânica e muscular gradual.</div>", unsafe_allow_html=True)
+                st.markdown("**Gostou das suas zonas? Gere a periodização completa até a sua prova — PDF com todas as semanas, polimento e gráfico de volume.** Continue na seção 2️⃣ abaixo com o seu código.")
             except ValueError:
                 st.error("Digite um tempo válido.")
 
@@ -675,11 +679,11 @@ c_nome, c_exp = st.columns(2)
 with c_nome:
     nome_aluno = st.text_input("Nome Completo", placeholder="Ex: João da Silva")
 with c_exp:
-    experiencia = st.selectbox("Nível de Experiência", ["Iniciante (Foco em Concluir)", "Intermediário (Melhorar Tempo)", "Avançado (Alta Performance)"])
+    experiencia = st.selectbox("Nível de Experiência", ["Iniciante (Completar a Prova)", "Intermediário (Melhorar Tempo)", "Avançado (Alta Performance)"])
 
 c1, c2 = st.columns(2)
 with c1:
-    tempo_alvo = st.text_input("Tempo Alvo Desejado", placeholder="Ex: 4500", key="t_alvo")
+    tempo_alvo = st.text_input("Tempo Alvo Desejado (na distância da prova-alvo)", placeholder="Ex: 45:00", key="t_alvo")
     volume_sem = st.number_input("Volume Atual (km/sem)", min_value=5, max_value=200, value=30, step=5)
 with c2:
     # F12: a distância da prova-alvo (VIP) é independente da distância
@@ -710,12 +714,14 @@ if dias_selecionados:
 
 st.markdown("<hr style='border-top: 1px dashed #333; margin: 25px 0px;'>", unsafe_allow_html=True)
 senha_vip = st.text_input("🔑 Código VIP", type="password", placeholder="Insira o código da assessoria")
-wpp_venda = "https://api.whatsapp.com/send?phone=5562981045600&text=Oi%20Raul!%20Quero%20comprar%20um%20Código%20VIP%20para%20minha%20planilha."
+wpp_venda = "https://api.whatsapp.com/send?phone=5562981045600&text=Oi%20Raul!%20Quero%20comprar%20um%20c%C3%B3digo%20para%20gerar%20minha%20planilha."
 st.markdown(f"<a href='{wpp_venda}' target='_blank' class='link-comprar'>Não tem um código? Clique aqui para comprar.</a>", unsafe_allow_html=True)
 
 if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_container_width=True):
     if nome_aluno and tempo_atual and tempo_alvo and dias_selecionados and dia_longo:
-        if senha_vip.upper() in codigos_validos:
+        if not senha_vip.strip():
+            st.warning("🔑 Digite o código VIP.")
+        elif senha_vip.strip().upper() in codigos_validos:
             try:
                 erro_validacao = validar_entradas_vip(
                     tempo_atual, tempo_alvo, data_prova, dist_nome, dist_vip,
@@ -1003,8 +1009,8 @@ if st.button("GERAR PERIODIZAÇÃO COMPLETA (VIP)", type="secondary", use_contai
                 st.markdown(f"[💬 Iniciar Acompanhamento Humanizado na Evolution Run](https://api.whatsapp.com/send?phone=5562981045600&text=Oi%20Raul!%20Gerei%20minha%20periodização%20VIP.%20Gostaria%20de%20iniciar%20a%20assessoria%20com%20vocês%20para%20treinar%20com%20segurança.)")
                 
             except ValueError as e:
-                st.error(str(e) if str(e) else "Erro numérico. Verifique os tempos (Ex: 5000 para 50:00).")
+                st.error(str(e) if str(e) else "Erro numérico. Verifique os tempos (Ex: 50:00).")
         else:
             st.error("🔒 Código VIP incorreto. Tente novamente.")
     else:
-        st.warning("⚠️ Preencha Nome Completo, Nível de Experiência e Tempos para o VIP funcionar.")
+        st.warning("⚠️ Preencha Nome Completo, o Tempo Realizado (diagnóstico), o Tempo Alvo e os dias de treino para gerar a planilha VIP.")

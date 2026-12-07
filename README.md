@@ -17,7 +17,7 @@ pip install -r requirements-dev.txt
 python -m pytest tests/ -q
 ```
 
-49 testes (dez/2026): o `app.py` é um script Streamlit e não pode ser
+50 testes (dez/2026): o `app.py` é um script Streamlit e não pode ser
 importado, então `tests/test_motor.py` extrai as funções puras do motor
 por AST e as testa isoladas — parser estrito, pace plausível, polimento,
 tetos, invariante soma = volume em força bruta, dia de qualidade,
@@ -104,8 +104,7 @@ CODIGOS_VIP = "SEU-CODIGO-1, SEU-CODIGO-2"
 
 ## Aviso sobre os códigos antigos
 
-Os códigos que estavam escritos no `app.py`
-(`EVOLUTION`, `RAUL2026`, `EVO001`, `EVO002`, `EVO003`, `VIP001`)
+Os códigos VIP que estavam escritos no `app.py` antes de 07/12/2026
 estão **inválidos** e foram removidos do código. Eles continuam visíveis
 no histórico do Git (o histórico não foi reescrito). Configure códigos
 novos como segredo, conforme acima.
